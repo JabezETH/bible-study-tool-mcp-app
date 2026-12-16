@@ -4,6 +4,7 @@ import { buildGraph, buildView, searchPeople, KIN_TYPES } from './graph.js';
 import uiHtml from './ui.html';
 import AM_NAMES from './data/amharic-names.json';
 import AM_BOOKS from './data/amharic-books.json';
+import AM_BY_EN from './data/amharic-by-english.json';
 import { BOOKS } from './graph.js';
 
 const RES_URI = 'ui://bible-lineage/person.html';
@@ -45,8 +46,10 @@ function findPeople(g, q, limit = 15) {
 function amharicLookup(rows) {
   const m = new Map();
   const strongAm = r => { const d = String(r.ustrong || '').match(/^([HG])0*(\d+)/); return d && AM_NAMES[d[1] + d[2]]; };
-  // Pass 1: the entry's own name. Pass 2: alternative names ("Jacob or Israel"), which never override pass 1.
+  // Pass 1: the entry's own name. Pass 3: alternative names ("Jacob or Israel"), which never override pass 1.
   for (const r of rows) { const am = strongAm(r), k = normName(String(r.unique_name || '').split('@')[0]); if (am && k && !m.has(k)) m.set(k, am); }
+  // Pass 2: the name as the KJV spells it (the patriarch's own row is "Israel", with "Jacob" only as an alias).
+  for (const [k, am] of Object.entries(AM_BY_EN)) if (!m.has(k)) m.set(k, am);
   for (const r of rows) {
     const am = strongAm(r); if (!am) continue;
     for (const n of String(r.all_names || '').split(/\s+or\s+/)) { const k = normName(n); if (k && !m.has(k)) m.set(k, am); }
