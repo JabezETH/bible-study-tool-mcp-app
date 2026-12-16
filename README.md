@@ -14,3 +14,6 @@ Cloudflare Worker that reads the STEP Bible tables in Neon and shows the lineage
 The endpoint has no login. The data is public Bible data, but anyone with the URL can use your Neon compute.
 
 `npm test` checks the graph logic against a small David-family fixture.
+
+## Notes
+If the Worker reports a database error, check that the `DATABASE_URL` secret is set.
