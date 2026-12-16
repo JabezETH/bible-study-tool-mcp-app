@@ -3,7 +3,8 @@
 Cloudflare Worker that reads the STEP Bible tables in Neon and shows the lineage and family of any person.
 
 - `/mcp` MCP server (tools `search_people`, `show_person`, UI resource `ui://bible-lineage/person.html`)
-- `/` the same page as a plain website, `/api/search?q=` and `/api/person?id=`
+- `/` the same page as a plain website, `/api/search?q=`, `/api/person?id=` and `/api/graph?id=&up=&down=`
+- The Lineage tab is a layered graph, like a dbt lineage view: `up` generations of parents (father and mother) on the left, `down` generations of children on the right. The page fetches other depths through the app-only `lineage_graph` tool (MCP) or `/api/graph` (web).
 
 ## Deploy
 1. `npm install`

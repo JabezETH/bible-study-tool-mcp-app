@@ -159,3 +159,46 @@ export function buildView(g, id){
     }
   };
 }
+
+// Layered lineage graph around one person, like a dbt lineage view:
+// `up` generations of parents (father and mother) and `down` generations of children.
+// Nodes carry depth (negative = ancestors, 0 = focus, positive = descendants).
+// Edges always run parent -> child.
+export const GRAPH_MAX_NODES = 400;
+export function buildLineageGraph(g, id, up = 2, down = 2){
+  if (!g.people.has(id)) return null;
+  up = Math.max(0, Math.min(60, up | 0)); down = Math.max(0, Math.min(12, down | 0));
+  const nodes = new Map(), edges = new Map();
+  let truncated = false;
+  const node = (pid, depth) => {
+    if (nodes.has(pid)) return false;
+    if (nodes.size >= GRAPH_MAX_NODES) { truncated = true; return false }
+    const p = g.people.get(pid);
+    nodes.set(pid, { id: pid, name: nm(g, pid), sex: sexOf(g, pid), depth, description: (p && p.attr) || '', tribe: (p && p.tribe) || null });
+    return true;
+  };
+  const edge = (pa, ch, e) => { const k = pa + '>' + ch; if (!edges.has(k)) edges.set(k, { from: pa, to: ch, role: e.role, ref: e.ref }) };
+  node(id, 0);
+  let front = [id];
+  for (let d = 1; d <= up && front.length; d++) {
+    const next = [];
+    for (const c of front) {
+      const f = fatherOf(g, c), m = motherOf(g, c);
+      for (const x of [f, m]) if (x) { if (node(x.p, -d)) next.push(x.p); if (nodes.has(x.p)) edge(x.p, c, x.e) }
+    }
+    front = next;
+  }
+  front = [id];
+  for (let d = 1; d <= down && front.length; d++) {
+    const next = [];
+    for (const p of front) for (const c of childrenOf(g, p)) { if (node(c.id, d)) next.push(c.id); if (nodes.has(c.id)) edge(p, c.id, c.e) }
+    front = next;
+  }
+  // how many parents / children each node has beyond what is shown, so the view can offer to expand
+  for (const n of nodes.values()) {
+    const ps = [fatherOf(g, n.id), motherOf(g, n.id)].filter(Boolean);
+    n.moreUp = ps.filter(x => !nodes.has(x.p)).length;
+    n.moreDown = childrenOf(g, n.id).filter(c => !nodes.has(c.id)).length;
+  }
+  return { focus: id, up, down, truncated, nodes: [...nodes.values()], edges: [...edges.values()] };
+}

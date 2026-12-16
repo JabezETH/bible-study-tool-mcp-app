@@ -15,3 +15,14 @@ const s=buildView(g,'Solomon_1');ok(s.parents.length===2&&s.parents[1].name==='B
 ok(s.siblings.some(x=>x.name==='Amnon'&&x.sub==='Half-brother'),'half '+JSON.stringify(s.siblings.map(x=>x.sub)));
 ok(searchPeople(g,'dav')[0].name==='David','search');
 console.log('all ok',JSON.stringify(v.stats),JSON.stringify(s.siblings.map(x=>x.name+':'+x.sub)));
+{
+  const { buildLineageGraph } = await import('../src/graph.js');
+  const lg=buildLineageGraph(g,'David_1',2,1),byId=Object.fromEntries(lg.nodes.map(n=>[n.id,n]));
+  ok(byId.David_1.depth===0,'focus depth');
+  ok(Object.values(byId).some(n=>n.name==='Jesse'&&n.depth===-1),'father at -1');
+  ok(Object.values(byId).some(n=>n.name==='Obed'&&n.depth===-2),'grandfather at -2');
+  ok(lg.nodes.filter(n=>n.depth===1).length===6,'children at +1 '+lg.nodes.filter(n=>n.depth===1).length);
+  ok(lg.edges.every(e=>byId[e.from]&&byId[e.to]&&byId[e.from].depth<byId[e.to].depth),'edges parent->child');
+  const s2=buildLineageGraph(g,'Solomon_1',1,0);ok(s2.nodes.filter(n=>n.depth===-1).map(n=>n.name).sort().join()==='Bathsheba,David','both parents '+s2.nodes.map(n=>n.name));
+  console.log('graph ok',lg.nodes.length,'nodes',lg.edges.length,'edges');
+}

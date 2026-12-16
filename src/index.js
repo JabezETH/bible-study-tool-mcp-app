@@ -1,6 +1,6 @@
 // Bible lineage MCP Worker: serves /mcp, /api/* and the page.
 import { neon } from '@neondatabase/serverless';
-import { buildGraph, buildView, searchPeople, KIN_TYPES } from './graph.js';
+import { buildGraph, buildView, buildLineageGraph, searchPeople, KIN_TYPES } from './graph.js';
 import uiHtml from './ui.html';
 import AM_NAMES from './data/amharic-names.json';
 import AM_BOOKS from './data/amharic-books.json';
@@ -88,6 +88,13 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { person_id: { type: 'string', description: 'Database id such as David_1' }, name: { type: 'string', description: 'Name to look up when no id is known' } } },
     annotations: { readOnlyHint: true },
     _meta: { ui: { resourceUri: RES_URI, visibility: ['model', 'app'] } }
+  },
+  {
+    name: 'lineage_graph',
+    description: 'Ancestors (fathers and mothers) and descendants of one person, layer by layer, for the lineage graph in the page.',
+    inputSchema: { type: 'object', properties: { person_id: { type: 'string' }, up: { type: 'integer', minimum: 0, maximum: 60 }, down: { type: 'integer', minimum: 0, maximum: 12 } }, required: ['person_id'] },
+    annotations: { readOnlyHint: true },
+    _meta: { ui: { resourceUri: RES_URI, visibility: ['app'] } }
   }
 ];
 
@@ -118,7 +125,13 @@ async function callTool(env, name, a = {}) {
       else return { isError: true, content: [{ type: 'text', text: 'No person found for that input.' }] };
     }
     const view = buildView(g, id);
+    view.graph = buildLineageGraph(g, id, 2, 2);
     return { content: [{ type: 'text', text: summary(view) }], structuredContent: withAm(g, { view }) };
+  }
+  if (name === 'lineage_graph') {
+    const gr = buildLineageGraph(g, String(a.person_id || ''), a.up ?? 2, a.down ?? 2);
+    if (!gr) return { isError: true, content: [{ type: 'text', text: 'No person found for that id.' }] };
+    return { content: [{ type: 'text', text: `${gr.nodes.length} people, ${gr.up} generations up and ${gr.down} down.` }], structuredContent: withAm(g, { graph: gr }) };
   }
   return { isError: true, content: [{ type: 'text', text: 'Unknown tool ' + name }] };
 }
@@ -162,7 +175,13 @@ export default {
       if (url.pathname === '/api/person') {
         const g = await graph(env);
         const v = buildView(g, url.searchParams.get('id') || '');
+        if (v) v.graph = buildLineageGraph(g, v.person.id, 2, 2);
         return v ? json(withAm(g, { view: v })) : json({ error: 'not found' }, 404);
+      }
+      if (url.pathname === '/api/graph') {
+        const g = await graph(env), q = url.searchParams;
+        const gr = buildLineageGraph(g, q.get('id') || '', +(q.get('up') ?? 2), +(q.get('down') ?? 2));
+        return gr ? json(withAm(g, { graph: gr })) : json({ error: 'not found' }, 404);
       }
     } catch (e) { return json({ error: String(e.message || e) }, 500) }
     return page('web');
