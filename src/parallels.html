@@ -131,6 +131,21 @@ button.chip{cursor:pointer}button.chip:hover{border-color:var(--gold)}
 .matrix td.x{background:transparent;color:var(--line2);font-weight:400}
 .note{font-size:12px;color:var(--mute);margin:14px 0 0;max-width:80ch}
 
+/* graph */
+.stack{display:grid;gap:10px}
+.srow{display:grid;grid-template-columns:90px minmax(0,1fr) 64px;gap:12px;align-items:center}
+.srow b{font-family:var(--serif);font-size:18px;font-weight:500}
+.sbar{display:flex;height:26px;border-radius:8px;overflow:hidden;background:var(--soft)}
+.sbar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:600;color:#fff;min-width:0;overflow:hidden;white-space:nowrap}
+.sbar .a{background:var(--line2);color:var(--ink)}.sbar .s{background:var(--sage)}.sbar .o{background:var(--gold)}
+.srow span{font-size:12px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.vmap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:8px 0}
+.vmap svg{display:block;width:100%;min-width:520px}
+.vmap .blk{cursor:pointer}.vmap .blk:hover rect{stroke:var(--gold);stroke-width:2}
+.vmap text{font-family:var(--font);font-size:11px;fill:var(--mute)}
+.vmap .hd{font-family:var(--serif);font-size:16px;fill:var(--ink)}
+@media (max-width:860px){.srow{grid-template-columns:70px minmax(0,1fr)}.srow span{display:none}}
+
 /* related */
 .rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}
 .rc{border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
@@ -192,6 +207,7 @@ button.chip{cursor:pointer}button.chip:hover{border-color:var(--gold)}
       <div class="tabs" role="tablist" aria-label="Views">
         <button role="tab" id="tab-side" aria-selected="true">Side by side</button>
         <button role="tab" id="tab-cmp" aria-selected="false">Compare</button>
+        <button role="tab" id="tab-graph" aria-selected="false">Graph</button>
         <button role="tab" id="tab-rel" aria-selected="false">Related<span class="count" id="c-rel"></span></button>
       </div>
     </section>
@@ -215,6 +231,19 @@ button.chip{cursor:pointer}button.chip:hover{border-color:var(--gold)}
     <section class="panel" id="view-cmp" role="tabpanel" hidden>
       <div class="phead"><h2>Compare and contrast</h2></div>
       <div id="cmp"></div>
+    </section>
+
+    <section class="panel" id="view-graph" role="tabpanel" hidden>
+      <div class="phead"><h2>Comparison graph</h2></div>
+      <div class="sec"><h3>What each account is made of</h3>
+        <p class="hint">Content words in each gospel, split by whether the other accounts use them too.</p>
+        <div class="stack" id="stack"></div>
+        <ul class="legend" style="margin-top:10px"><li><span class="sw" style="background:var(--line2)"></span>In every account</li><li><span class="sw" style="background:var(--sage)"></span>In some of the others</li><li><span class="sw" style="background:var(--gold)"></span>Only in this gospel</li></ul>
+      </div>
+      <div class="sec" style="margin-top:20px"><h3>Verse map</h3>
+        <p class="hint">Each block is a verse; the more gold, the more of it is found only in that gospel. Lines join each verse to the closest verse in the neighbouring account. Select a block to read it side by side.</p>
+        <div class="vmap"><svg id="vmap" role="img" aria-label="Verse map linking matching verses across the gospels"></svg></div>
+      </div>
     </section>
 
     <section class="panel" id="view-rel" role="tabpanel" hidden>
@@ -282,10 +311,10 @@ button.chip{cursor:pointer}button.chip:hover{border-color:var(--gold)}
     else if(p.match==='section')b='<div class="banner soft"><span>ℹ</span><span>No verse-level parallel was found, so these are the matching parts of a broader section of the ministry. The edges may include extra verses.</span></div>';
     $('banner').innerHTML=b;
     var rc=p.related.length+p.others.length+(p.section?1:0);
-    $('c-rel').textContent=rc||'';$('tab-rel').hidden=!rc;$('tab-cmp').hidden=!multi;
+    $('c-rel').textContent=rc||'';$('tab-rel').hidden=!rc;$('tab-cmp').hidden=!multi;$('tab-graph').hidden=!multi;
     $('legend').hidden=!multi;$('view-side').querySelector('[aria-label="Highlights"]').hidden=!multi;
-    if(!multi&&tabNow==='cmp')tabNow='side';if(!rc&&tabNow==='rel')tabNow='side';
-    sideBySide();compareView();related();tab(tabNow);size();
+    if(!multi&&(tabNow==='cmp'||tabNow==='graph'))tabNow='side';if(!rc&&tabNow==='rel')tabNow='side';
+    sideBySide();compareView();stackView();related();tab(tabNow);size();
   }
   function wordText(w){return text==='gk'?w.g:w.en}
   function sideBySide(){
@@ -344,6 +373,39 @@ button.chip{cursor:pointer}button.chip:hover{border-color:var(--gold)}
     $('cmp').innerHTML=h;
   }
   $('cmp').addEventListener('click',function(e){var b=e.target.closest('[data-open]');if(!b)return;document.querySelectorAll('[data-more="'+b.dataset.open+'"]').forEach(function(x){x.hidden=false});b.remove();size()});
+  function stackView(){
+    if(!P||P.accounts.length<2){$('stack').innerHTML='';return}
+    $('stack').innerHTML=P.accounts.map(function(a){
+      var n={all:0,some:0,only:0};a.verses.forEach(function(v){v.words.forEach(function(w){if(n[w.st]!=null)n[w.st]++})});
+      var t=n.all+n.some+n.only||1,seg=function(c,k,lbl){var p=100*n[k]/t;return n[k]?'<i class="'+c+'" style="width:'+p+'%" title="'+lbl+': '+n[k]+' words ('+Math.round(p)+'%)">'+(p>=9?Math.round(p)+'%':'')+'</i>':''};
+      return '<div class="srow"><b>'+esc(a.name)+'</b><div class="sbar">'+seg('a','all','In every account')+seg('s','some','In some of the others')+seg('o','only','Only in '+a.name)+'</div><span>'+t+' words</span></div>';
+    }).join('');
+  }
+  var NS='http://www.w3.org/2000/svg';
+  function drawMap(){
+    var svg=$('vmap');if(!P||P.accounts.length<2||$('view-graph').hidden)return;
+    var A=P.accounts,W=Math.max(520,svg.clientWidth||svg.parentNode.clientWidth),n=A.length;
+    var bw=Math.min(150,Math.max(70,W/n*0.36)),gap=(W-40-bw*n)/Math.max(1,n-1),top=34,bh=A.reduce(function(m,a){return Math.max(m,a.verses.length)},0)>40?10:22,pad=4;
+    var H=top+A.reduce(function(m,a){return Math.max(m,a.verses.length)},0)*(bh+pad)+10;
+    var x=function(i){return 20+i*(bw+gap)},pos={},h='';
+    A.forEach(function(a,i){a.verses.forEach(function(v,j){pos[a.book+' '+v.c+':'+v.v]={x:x(i),y:top+j*(bh+pad),i:i}})});
+    // links between neighbouring columns, both directions, once each
+    var seen={};
+    A.forEach(function(a,i){a.verses.forEach(function(v){[i-1,i+1].forEach(function(k){if(k<0||k>=n)return;var b=A[k],m=v.match&&v.match[b.book];if(!m)return;
+      var p=pos[a.book+' '+v.c+':'+v.v],q=pos[b.book+' '+m];if(!q)return;var L=i<k?[p,q]:[q,p],key=L[0].x+','+L[0].y+'-'+L[1].x+','+L[1].y;if(seen[key])return;seen[key]=1;
+      var x1=L[0].x+bw,y1=L[0].y+bh/2,x2=L[1].x,y2=L[1].y+bh/2,cx=(x1+x2)/2;
+      h+='<path d="M'+x1+' '+y1+'C'+cx+' '+y1+' '+cx+' '+y2+' '+x2+' '+y2+'" fill="none" stroke="var(--sage)" stroke-opacity=".45" stroke-width="1.6"/>'})})});
+    A.forEach(function(a,i){
+      h+='<text class="hd" x="'+(x(i)+bw/2)+'" y="20" text-anchor="middle">'+esc(a.name)+'</text>';
+      a.verses.forEach(function(v,j){
+        var c=0,o=0;v.words.forEach(function(w){if(w.st!=='fn'){c++;if(w.st==='only')o++}});var f=c?o/c:0,p=pos[a.book+' '+v.c+':'+v.v];
+        h+='<g class="blk" data-a="'+i+'" data-v="'+j+'"><title>'+esc(a.name+' '+v.c+':'+v.v+' \u00b7 '+Math.round(f*100)+'% only here')+'</title><rect x="'+p.x+'" y="'+p.y+'" width="'+bw+'" height="'+bh+'" rx="5" fill="color-mix(in srgb,var(--gold) '+Math.round(f*100)+'%,var(--paper))" stroke="var(--line2)"/>'+(bh>=18?'<text x="'+(p.x+8)+'" y="'+(p.y+bh/2+4)+'"'+(f>.55?' style="fill:var(--paper)"':' style="fill:var(--ink2)"')+'>'+v.c+':'+v.v+'</text>':'')+'</g>';
+      });
+    });
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('height',H);svg.innerHTML=h;size();
+  }
+  $('vmap').addEventListener('click',function(e){var g=e.target.closest('.blk');if(!g)return;var a=P.accounts[+g.dataset.a],v=a.verses[+g.dataset.v];tab('side');var el=$('v-'+a.book+'-'+v.c+'-'+v.v);if(el){pickVerse(el,a,v);el.scrollIntoView({block:'center',behavior:'smooth'})}});
+  if(window.ResizeObserver)new ResizeObserver(function(){if(tabNow==='graph')drawMap()}).observe($('view-graph'));
   function card(kind,e,extra){
     var first=e.refs[0];
     return '<div class="rc"><span class="k">'+esc(kind)+'</span><span class="t">'+esc(e.title)+'</span><span class="r">'+esc(e.refs.join('; '))+'</span>'+(extra||'')+
@@ -362,9 +424,11 @@ button.chip{cursor:pointer}button.chip:hover{border-color:var(--gold)}
   });
   function tab(k){
     tabNow=k;
-    [['side','view-side'],['cmp','view-cmp'],['rel','view-rel']].forEach(function(t){$('tab-'+t[0]).setAttribute('aria-selected',t[0]===k);$(t[1]).hidden=t[0]!==k});
+    [['side','view-side'],['cmp','view-cmp'],['graph','view-graph'],['rel','view-rel']].forEach(function(t){$('tab-'+t[0]).setAttribute('aria-selected',t[0]===k);$(t[1]).hidden=t[0]!==k});
+    if(k==='graph')drawMap();
     size();
   }
+  $('tab-graph').addEventListener('click',function(){tab('graph')});
   $('tab-side').addEventListener('click',function(){tab('side')});$('tab-cmp').addEventListener('click',function(){tab('cmp')});$('tab-rel').addEventListener('click',function(){tab('rel')});
   document.querySelectorAll('[data-tx]').forEach(function(b){b.addEventListener('click',function(){text=b.dataset.tx;document.querySelectorAll('[data-tx]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});if(P)sideBySide();size()})});
   document.querySelectorAll('[data-hl]').forEach(function(b){b.addEventListener('click',function(){hl=b.dataset.hl==='1';document.querySelectorAll('[data-hl]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});$('cols').classList.toggle('hl',hl&&P&&P.accounts.length>1)})});
