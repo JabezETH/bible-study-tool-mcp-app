@@ -26,3 +26,13 @@ console.log('all ok',JSON.stringify(v.stats),JSON.stringify(s.siblings.map(x=>x.
   const s2=buildLineageGraph(g,'Solomon_1',1,0);ok(s2.nodes.filter(n=>n.depth===-1).map(n=>n.name).sort().join()==='Bathsheba,David','both parents '+s2.nodes.map(n=>n.name));
   console.log('graph ok',lg.nodes.length,'nodes',lg.edges.length,'edges');
 }
+{
+  const { buildLineageGraph } = await import('../src/graph.js');
+  const g2=buildGraph([{person_id:'Mary_1',person_name:'Mary',sex:'female'},{person_id:'YHVH_1',person_name:'YHVH',unique_attribute:'Holy',sex:'male'},{person_id:'James_3',person_name:'James',sex:'male'}],
+    [{person_id_1:'Mary_1',relationship_type:'bearer',person_id_2:'YHVH_1',relationship_category:'explicit',book:'Mat',chapter_n:1,verse_n:16},
+     {person_id_1:'Mary_1',relationship_type:'mother',person_id_2:'James_3',relationship_category:'explicit',book:'Mat',chapter_n:13,verse_n:55}]);
+  const kids=buildLineageGraph(g2,'Mary_1',0,1).nodes.filter(n=>n.depth===1).map(n=>n.name).sort().join();
+  ok(kids==='James,Jesus','Mary children '+kids);
+  ok(searchPeople(g2,'jesus')[0].id==='YHVH_1','search jesus');
+  console.log('jesus ok');
+}

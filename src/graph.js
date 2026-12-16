@@ -15,14 +15,20 @@ export const BOOKS = {
 const ORDER = Object.keys(BOOKS);
 const CAT = { explicit: 0, implicit: 1, inferred: 2 };
 
-export const KIN_TYPES = ['father','mother','son','daughter','wife','husband','concubine','brother','sister','half-brother','half-sister'];
+export const KIN_TYPES = ['father','mother','son','daughter','wife','husband','concubine','brother','sister','half-brother','half-sister','bearer'];
+
+// Fixes for how STEP records a few people. STEP files Jesus under YHVH_1 (with God),
+// and links Mary to him as "bearer" (Mat 1:16) rather than "mother".
+export const PEOPLE_FIX = {
+  YHVH_1: { name: 'Jesus', attr: 'the Messiah, son of Mary (MAT 1:16); STEP lists him under YHVH', sex: 'male' }
+};
 
 function ref(r){ return r.book ? (BOOKS[r.book] || r.book) + ' ' + r.chapter_n + ':' + r.verse_n : null }
 function pos(r){ const i = ORDER.indexOf(r.book); return (i < 0 ? 999 : i) * 1e6 + (r.chapter_n || 0) * 1e3 + (r.verse_n || 0) }
 
 export function buildGraph(peopleRows, relRows){
   const people = new Map();
-  for (const p of peopleRows) people.set(p.person_id, { id: p.person_id, name: p.person_name, attr: p.unique_attribute, tribe: p.tribe, sex: p.sex });
+  for (const p of peopleRows) people.set(p.person_id, { id: p.person_id, name: p.person_name, attr: p.unique_attribute, tribe: p.tribe, sex: p.sex, ...(PEOPLE_FIX[p.person_id] || {}) });
   const parent = new Map();   // child -> Map(parent -> edge)
   const spouse = new Map();   // person -> Map(other -> edge)
   const kids = new Map();     // parent -> Set(child)
@@ -37,7 +43,7 @@ export function buildGraph(peopleRows, relRows){
     const a = r.person_id_1, b = r.person_id_2, t = r.relationship_type;
     const e = { cat: r.relationship_category || 'inferred', ref: ref(r), pos: pos(r) };
     if (t === 'father') put(parent, b, a, { ...e, role: 'father' });
-    else if (t === 'mother') put(parent, b, a, { ...e, role: 'mother' });
+    else if (t === 'mother' || t === 'bearer') put(parent, b, a, { ...e, role: 'mother' });
     else if (t === 'son' || t === 'daughter') { put(parent, a, b, { ...e, role: 'parent' }); sexHint.set(a, t === 'son' ? 'male' : 'female') }
     else if (t === 'brother' || t === 'sister' || t === 'half-brother' || t === 'half-sister') {
       const half = t.startsWith('half');
