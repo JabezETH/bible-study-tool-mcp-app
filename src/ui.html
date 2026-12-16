@@ -6,431 +6,531 @@
 <title>Bible lineage</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;500&family=Noto+Sans+Ethiopic:wght@400;500;600&family=Noto+Serif+Ethiopic:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+Ethiopic:wght@400;500;600&family=Noto+Serif+Ethiopic:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f5f2ea;--ink:#1d2330;--panel:#ffffff;--line:#d8d1c0;--soft:#efeadd;--mute:#6a675d;--accent:#8a5a1f;--accent-bg:#f3e6c9;--ok:#2d6a54;--ok-bg:#e1eee8;--font:'Inter','Noto Sans Ethiopic',system-ui,-apple-system,'Segoe UI',sans-serif;--serif:'Newsreader','Noto Serif Ethiopic',Georgia,'Times New Roman',serif;color-scheme:light}
+:root{
+  --bg:#f6f3ec;--paper:#fffdf8;--ink:#1c2230;--ink2:#3a4050;--mute:#6f6b60;--line:#e3dccb;--line2:#cfc6b0;--soft:#efe9dc;
+  --gold:#9a6418;--gold-bg:#f6ead2;--gold-line:#e2c48f;--sage:#2f6b57;--sage-bg:#e4efe9;--sage-line:#a8c8b9;
+  --shadow:0 1px 2px rgba(28,34,48,.06),0 8px 24px -12px rgba(28,34,48,.18);
+  --font:'Inter','Noto Sans Ethiopic',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'Newsreader','Noto Serif Ethiopic',Georgia,'Times New Roman',serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#15171c;--paper:#1c1f26;--ink:#ece6d8;--ink2:#cfc8b8;--mute:#9a9484;--line:#2c3039;--line2:#3b404b;--soft:#23262e;
+  --gold:#e0a856;--gold-bg:#3a2d18;--gold-line:#6b4f24;--sage:#7cc0a4;--sage-bg:#1d3029;--sage-line:#2f5446;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.6);color-scheme:dark}}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-weight:400;font-size:15px;-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.shell{max-width:1400px;margin:0 auto;padding:20px;display:grid;gap:20px}
-.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
-.logo{width:38px;height:38px;border-radius:10px;background:var(--ink);display:grid;place-items:center}
-.logo svg{width:20px;height:20px}
-.tabs{display:flex;gap:2px;padding:3px;background:var(--soft);border:1px solid var(--line);border-radius:10px}
-.tab{border:0;background:transparent;padding:7px 16px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;color:var(--mute)}
-.tab:hover{color:var(--ink)}
-.tab[aria-selected="true"],.tab[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(29,35,48,.12),0 0 0 1px var(--line)}
-.search{position:relative;flex:1;min-width:200px;max-width:380px}
-.search input{width:100%;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px}
-.search input:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
-.results{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(29,35,48,.16);max-height:340px;overflow:auto;padding:6px}
-.results[hidden]{display:none}
-.results button{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:8px 10px;cursor:pointer}
-.results button:hover,.results button:focus-visible{background:var(--soft)}
+[hidden]{display:none!important}
+.shell{max-width:1180px;margin:0 auto;padding:16px 20px 28px}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:12px;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-size:19px;font-weight:500;white-space:nowrap}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center;flex:none}
+.mark svg{width:17px;height:17px}
+.search{position:relative;flex:1;max-width:440px;margin-left:auto}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--mute);pointer-events:none}
+.search input{width:100%;height:38px;padding:0 38px 0 36px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:14px;transition:border-color .15s,box-shadow .15s}
+.search input:focus{outline:0;border-color:var(--gold-line);box-shadow:0 0 0 3px var(--gold-bg)}
+.search kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:500 11px var(--font);color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:1px 6px;background:var(--bg)}
+.search input:focus~kbd{display:none}
+.results{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 6px);background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);max-height:360px;overflow:auto;padding:6px}
+.results button{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:9px;padding:8px 10px}
+.results button:hover,.results button.on{background:var(--soft)}
 .results b{font-weight:600}.results small{display:block;color:var(--mute);font-size:12px;line-height:1.35;margin-top:1px}
-.src{margin-left:auto;color:var(--mute);font-size:13px}.src b{color:var(--ok)}
-.grid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}
-@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
-aside{display:grid;gap:12px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-.kicker{color:var(--mute);font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px}
-.h1{font-family:var(--serif);font-size:30px;font-weight:500;margin:0;line-height:1.1;text-wrap:balance}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-.tile .k{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
-.tile .v{font-family:var(--serif);font-size:30px;font-weight:500;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.2;margin-top:2px}
-.tile .v.sm{font-family:var(--font);font-size:15px;font-weight:500;padding-top:8px;line-height:1.3}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}.dot.a{background:var(--accent)}
-.route-head{display:flex;justify-content:space-between;align-items:baseline}
-.route-head .big{font-family:var(--serif);font-size:34px;font-weight:500;font-variant-numeric:tabular-nums}
-.route-head .big small{font-family:var(--font);font-size:13px;color:var(--mute)}
-.ticks{display:grid;gap:2px;margin-top:12px;height:44px;align-items:end}
-.tick{border:0;padding:0;background:var(--line);border-radius:2px;height:38%;cursor:pointer;min-width:0}
-.tick.lit{background:#9ab9ac;height:68%}.tick.sel{background:var(--accent);height:100%}
-.legend{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;margin-top:6px;gap:8px}
-.person{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;padding:16px;min-height:200px}
-.person .gen{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:600}
-.person .name{font-family:var(--serif);font-size:34px;font-weight:500;margin:4px 0 12px;line-height:1.1;overflow-wrap:anywhere}
-.rel{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rel div{background:var(--bg);border-radius:10px;padding:8px 10px}
-.rel span{display:block;color:var(--mute);font-size:12px}.rel b{font-weight:500;font-size:15px}
-.person p{font-size:14px;line-height:1.55;margin:12px 0 0;color:#3b3f4a}
-.open{margin-top:12px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:10px;padding:8px 16px;font-weight:500;cursor:pointer;font-size:14px}
-.open:hover{background:#2c3446}
-main{position:relative;border-radius:18px;border:1px solid var(--line);background:var(--panel);overflow:hidden;min-height:520px}
-.view{padding:28px;display:grid;gap:18px}.view[hidden]{display:none}
-.title{font-family:var(--serif);font-size:clamp(32px,4.5vw,48px);font-weight:500;margin:0;letter-spacing:-.01em;overflow-wrap:anywhere;line-height:1.05}
-.sub{color:var(--mute);margin:0;max-width:64ch;line-height:1.6}
-.era{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px}
-.era h2{font-family:var(--serif);font-size:20px;font-weight:500;margin:0 0 2px}.ref{color:var(--mute);font-size:13px;margin:0 0 10px}
-.dg-wrap{background:#fbf9f3;border:1px solid var(--line);border-radius:14px;padding:12px;overflow-x:auto}
-.dg-wrap svg{display:block;height:auto;margin:0 auto}
-.dg-edge{stroke:#b9b2a0;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.dg-edge.lit{stroke:var(--ok);stroke-width:2.6}.dg-edge.leaf{stroke-width:1.3}.dg-edge.dash{stroke-dasharray:5 5}
-.dg-node{cursor:pointer;outline:none}
-.dg-node rect{fill:#fff;stroke:#cfc8b5;stroke-width:1.3;transition:fill .15s,stroke .15s}
-.dg-node:hover rect{stroke:var(--accent)}.dg-node:focus-visible rect{stroke:var(--accent);stroke-width:2.6}
-.dg-name{fill:#1d2330;font-size:19px;font-weight:500}.dg-num{fill:#7b786d;font-size:12px}
-.dg-node.lit rect{fill:var(--ok-bg);stroke:var(--ok)}
-.dg-node.sel rect{fill:var(--accent-bg);stroke:var(--accent);stroke-width:2.2}
-.dg-leaf rect{fill:#faf7f0;stroke-width:1.1}
-.dg-leaf .dg-name{font-size:14px}.dg-leaf.sel rect{fill:var(--accent-bg)}
-.dg-sub{fill:#7b786d;font-size:11px}
-.dg-panel{fill:none;stroke:#b9b2a0;stroke-width:1.3;stroke-dasharray:6 5}.dg-cap{fill:#6a675d;font-size:12px}
-.dg-fam .dg-name{font-size:15px}
-.sons-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.sons-grid ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.sons-grid li{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding:7px 2px}
-.sons-grid li:last-child{border-bottom:0}
-.sons-grid li b{color:var(--accent);font-weight:600;min-width:3.2em;font-variant-numeric:tabular-nums}
-.sons-grid li span{color:var(--mute);font-size:12px;margin-left:auto;text-align:right}
-.note{color:var(--mute);font-size:13px;line-height:1.55;margin:0}
-.empty{padding:40px 24px;text-align:center;color:var(--mute);font-size:18px}
-.busy{opacity:.55;pointer-events:none}
-.lang{margin-left:12px;padding:3px}.lang .tab{padding:5px 10px;font-size:13px}
-.src{display:flex;align-items:center}
+.results .none{padding:10px;color:var(--mute);font-size:13px}
+.seg{display:inline-flex;gap:2px;padding:3px;background:var(--soft);border:1px solid var(--line);border-radius:999px}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:500;color:var(--mute)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"],.seg button[aria-selected="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(28,34,48,.12),0 0 0 1px var(--line)}
+
+/* hero */
+.hero{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px 24px 0;box-shadow:var(--shadow)}
+.kick{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:0}
+.hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(34px,5vw,52px);line-height:1.02;letter-spacing:-.015em;margin:4px 0 6px;overflow-wrap:anywhere}
+.desc{color:var(--ink2);margin:0;max-width:70ch;font-size:15px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;padding:0;list-style:none}
+.facts li{display:flex;align-items:baseline;gap:6px;color:var(--mute);font-size:13px}
+.facts b{font-family:var(--serif);font-size:22px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.facts .tx b{font-family:var(--font);font-size:14px}
+.tabs{display:flex;gap:22px;margin-top:16px;border-top:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:12px 0 11px;font-size:14px;font-weight:500;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--gold)}
+.tabs button:hover{color:var(--ink)}
+.tabs .count{display:inline-block;margin-left:6px;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--mute);font-weight:600}
+
+/* body grid */
+.body{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start;margin-top:18px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.phead h2{font-family:var(--serif);font-size:22px;font-weight:500;margin:0}
+.hint{color:var(--mute);font-size:13px;margin:0 0 10px;max-width:64ch}
+.body.wide{grid-template-columns:minmax(0,1fr)}
+.body.wide .detail{position:relative;display:grid;grid-template-columns:minmax(200px,280px) minmax(0,1fr)}
+.body.wide .detail .top{border-bottom:0;border-right:1px solid var(--line);background:linear-gradient(90deg,var(--gold-bg),transparent)}
+.body.wide .detail .in{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:start}
+.body.wide .detail .in>p,.body.wide .detail .in>.chips{grid-column:1/-1}
+.busy{opacity:.5;pointer-events:none;transition:opacity .2s}
+
+/* lineage: horizontal tree */
+.treebar{display:flex;gap:6px}
+.treebar button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink2);font-size:15px}
+.treebar button:hover{border-color:var(--gold-line);color:var(--ink)}
+.htree{position:relative;overflow-x:auto;overflow-y:hidden;margin:4px -20px -18px;padding:14px 20px 22px;display:flex;align-items:flex-start;cursor:grab;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;
+  background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:18px 18px;border-top:1px solid var(--line);border-radius:0 0 18px 18px}
+.htree.drag{cursor:grabbing;user-select:none}
+.hcol{position:relative;flex:none;width:156px;margin-right:34px}
+.hcol:last-child{margin-right:0}
+.lc{position:relative;display:flex;flex-direction:column;justify-content:center;width:100%;height:66px;padding:8px 12px;border-radius:14px;border:1.5px solid var(--line2);background:var(--paper);text-align:left;transition:background .15s,border-color .15s}
+.lc::after{content:"";position:absolute;left:100%;top:50%;width:36px;height:2px;margin-top:-1px;background:var(--line2)}
+.hcol:last-child .lc::after,.hcol:last-child .fp::after{display:none}
+.lc:hover{border-color:var(--gold-line)}
+.lc .meta{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.lc .nm{font-family:var(--serif);font-size:19px;font-weight:500;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc.lit{background:var(--sage-bg);border-color:var(--sage)}
+.lc.lit::after{background:var(--sage);height:2.5px}
+.lc.sel{background:var(--gold-bg);border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-bg)}
+.lc.me .nm{font-size:21px}
+.fp{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;width:100%;height:66px;border-radius:14px;border:1.5px dashed var(--line2);background:transparent;color:var(--mute);font-size:12px;text-align:center;padding:6px 10px}
+.fp b{color:var(--ink2);font-weight:500;font-size:13px;line-height:1.25}
+.fp:hover{border-color:var(--gold-line);color:var(--ink)}
+.fp::after{content:"";position:absolute;left:100%;top:50%;width:36px;height:0;border-top:2px dashed var(--line2)}
+.fp.lit{border-color:var(--sage-line)}.fp.lit::after{border-color:var(--sage)}
+.kids{position:relative;margin:0 0 0 22px;padding:8px 0 0 18px}
+.kids::before{content:"";position:absolute;left:0;top:0;height:22px;border-left:2px solid var(--line2)}
+.klbl{font-size:11px;color:var(--mute);margin:0 0 6px;height:14px}
+.kid{position:relative;display:block;width:100%;height:32px;margin-top:6px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-size:13px;color:var(--ink2);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.klbl+.kid{margin-top:0}
+.kid{overflow:visible}
+.kid span{display:block;overflow:hidden;text-overflow:ellipsis}
+.kid::before{content:"";position:absolute;left:-19px;top:14px;width:18px;border-top:2px solid var(--line2)}
+.kid.sel::before{border-color:var(--gold)}
+.kid:hover{border-color:var(--gold-line);color:var(--ink)}
+.kid.sel{background:var(--gold-bg);border-color:var(--gold);color:var(--ink)}
+.kid.more{border-style:dashed;background:transparent;color:var(--mute)}
+.stem{position:absolute;left:0;top:22px;border-left:2px solid var(--line2)}
+.stem.lit{border-color:var(--gold)}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 10px;font-size:13px;line-height:1.3;color:var(--ink2);white-space:nowrap}
+.chip:hover{border-color:var(--gold-line);color:var(--ink)}
+.chip.sel{background:var(--gold-bg);border-color:var(--gold);color:var(--ink)}
+.chip.self{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip small{color:var(--mute);margin-left:4px;font-size:11px}
+.chip.self small{color:inherit;opacity:.7}
+/* family */
+.fam{display:grid;gap:18px;margin-top:8px}
+.sec h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600;margin:0 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.pc{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg);text-align:left;width:100%;display:block}
+.pc:hover{border-color:var(--gold-line)}
+.pc.sel{background:var(--gold-bg);border-color:var(--gold)}
+.pc .r{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.pc .n{font-family:var(--serif);font-size:19px;font-weight:500;display:block;margin-top:1px}
+.pc .f{font-size:12px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.house{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.houses{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.house .pc{border:0;border-radius:0;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.house .pc .n{display:inline}
+.house .kids{padding:10px 12px;background:var(--paper)}
+.house .kids .none{font-size:13px;color:var(--mute)}
+.house.dash{border-style:dashed}
+.house.dash .cap{padding:10px 12px 0;font-size:12px;color:var(--mute)}
+.ordered{list-style:none;margin:0;padding:0;counter-reset:o}
+.ordered li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:10px;align-items:baseline;border-bottom:1px solid var(--line)}
+.ordered li:last-child{border-bottom:0}
+.ordered li::before{counter-increment:o;content:counter(o);color:var(--gold);font-weight:600;font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
+.ordered button{border:0;background:none;text-align:left;padding:8px 0;font-family:var(--serif);font-size:17px}
+.ordered button:hover{color:var(--gold)}
+.ordered span{font-size:12px;color:var(--mute);text-align:right}
+
+/* detail */
+.detail{position:sticky;top:16px;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.detail .top{padding:18px 20px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--gold-bg),transparent)}
+.detail .nm2{font-family:var(--serif);font-size:30px;font-weight:500;line-height:1.05;margin:4px 0 0;overflow-wrap:anywhere}
+.detail .in{padding:14px 20px 18px;display:grid;gap:12px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kv div{background:var(--bg);border-radius:10px;padding:7px 10px;min-width:0}
+.kv span{display:block;color:var(--mute);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.kv b{font-weight:500;font-size:14px;overflow-wrap:anywhere}
+.kv button{border:0;background:none;padding:0;font-weight:500;font-size:14px;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.kv button:hover{color:var(--gold)}
+.detail p{margin:0;font-size:14px;color:var(--ink2);line-height:1.55}
+.verse{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--sage);background:var(--sage-bg);border-radius:999px;padding:3px 10px;width:max-content;max-width:100%}
+.meter{height:6px;border-radius:99px;background:var(--soft);overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--sage),var(--gold));border-radius:99px}
+.meterl{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:4px}
+.go{display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:var(--ink);color:var(--paper);border-radius:12px;padding:10px 14px;font-weight:500;font-size:14px;width:100%}
+.go:hover{opacity:.9}
+.nav{display:flex;gap:8px}
+.nav button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px;font-size:13px;color:var(--ink2)}
+.nav button:disabled{opacity:.4;cursor:default}
+
+/* empty */
+.empty{text-align:center;padding:56px 20px 64px;background:var(--paper);border:1px solid var(--line);border-radius:20px}
+.empty h1{font-family:var(--serif);font-weight:500;font-size:clamp(30px,4.5vw,44px);margin:0 0 8px}
+.empty p{color:var(--mute);margin:0 auto 18px;max-width:46ch}
+.empty .chips{justify-content:center}
+.empty .chip{font-size:14px;padding:6px 14px}
+.foot{margin-top:16px;color:var(--mute);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.foot b{color:var(--sage)}
+
+@media (max-width:860px){
+  .shell{padding:12px 12px 22px}
+  .brand span{display:none}
+  .body{grid-template-columns:minmax(0,1fr)}
+  .detail{position:relative;z-index:2;box-shadow:none;margin:6px 0 10px}
+  .body.wide .detail{grid-template-columns:minmax(0,1fr);margin:0}
+  .body.wide .detail .top{border-right:0;border-bottom:1px solid var(--line)}
+  .htree{margin:4px -14px -14px;padding:12px 14px 18px}
+  .search kbd{display:none}
+  .hero{padding:18px 16px 0}
+  .panel{padding:14px}
+}
 </style>
 </head>
 <body>
 <div class="shell">
-  <header class="top">
-    <div class="logo" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="#f5f2ea" stroke-width="1.6" stroke-linecap="round"><path d="M10 18V9M10 9L4 4M10 9l6-5M10 13l-4-3M10 13l4-3"/></svg></div>
-    <div class="search"><input id="q" type="search" placeholder="Search a person, for example Solomon" data-tp="Search a person, for example Solomon" autocomplete="off" aria-label="Search a person"><div class="results" id="results" hidden></div></div>
-    <div class="tabs" role="tablist" aria-label="Views">
-      <button class="tab" role="tab" id="tab-line" aria-selected="true" data-t="Lineage">Lineage</button>
-      <button class="tab" role="tab" id="tab-fam" aria-selected="false" data-t="Family">Family</button>
+  <header class="bar">
+    <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="#f6f3ec" stroke-width="1.7" stroke-linecap="round"><path d="M10 18V9M10 9L4 4M10 9l6-5M10 13l-4-3M10 13l4-3"/></svg></div><span data-t="Bible lineage">Bible lineage</span></div>
+    <div class="search" role="combobox" aria-haspopup="listbox" aria-owns="results">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
+      <input id="q" type="search" placeholder="Search a person, for example Solomon" data-tp="Search a person, for example Solomon" autocomplete="off" aria-label="Search a person" aria-autocomplete="list" aria-controls="results">
+      <kbd>/</kbd>
+      <div class="results" id="results" role="listbox" hidden></div>
     </div>
-    <div class="src"><b>●</b>&nbsp;<span data-t="STEP Bible database">STEP Bible database</span></div>
-    <div class="tabs lang" role="group" aria-label="Language"><button class="tab" type="button" id="lg-en" aria-pressed="true">EN</button><button class="tab" type="button" id="lg-am" aria-pressed="false" lang="am">አማ</button></div>
+    <div class="seg" role="group" aria-label="Language"><button type="button" id="lg-en" aria-pressed="true">EN</button><button type="button" id="lg-am" aria-pressed="false" lang="am">አማ</button></div>
   </header>
-  <div class="grid">
-    <aside>
-      <div class="card"><p class="kicker" id="kicker">Pick a person</p><h1 class="h1" id="h1">Bible lineage</h1></div>
-      <div class="tiles" id="tiles"></div>
-      <div class="card">
-        <div class="route-head"><p class="kicker" data-t="Position in the line">Position in the line</p><div class="big" id="pos"></div></div>
-        <div class="ticks" id="ticks" role="group" aria-label="Generations"></div>
-        <div class="legend"><span id="l0"></span><span id="l1"></span></div>
+
+  <section class="empty" id="empty">
+    <h1 data-t="Trace anyone in Scripture">Trace anyone in Scripture</h1>
+    <p data-t="Search for a person to see their father line back to the earliest recorded ancestor, and their whole household.">Search for a person to see their father line back to the earliest recorded ancestor, and their whole household.</p>
+    <div class="chips" id="suggest"></div>
+  </section>
+
+  <div id="app" hidden>
+    <section class="hero">
+      <p class="kick" id="kick"></p>
+      <h1 id="h1"></h1>
+      <p class="desc" id="desc"></p>
+      <ul class="facts" id="facts"></ul>
+      <div class="tabs" role="tablist" aria-label="Views">
+        <button role="tab" id="tab-line" aria-selected="true" aria-controls="view-line"><span data-t="Lineage">Lineage</span><span class="count" id="c-line"></span></button>
+        <button role="tab" id="tab-fam" aria-selected="false" aria-controls="view-fam"><span data-t="Family">Family</span><span class="count" id="c-fam"></span></button>
       </div>
-      <div class="person" id="person" aria-live="polite"></div>
-    </aside>
-    <main id="main">
-      <section class="view" id="view-line">
-        <div><h2 class="title" id="t-line">Lineage</h2><p class="sub" data-t="A tree of fathers from the earliest recorded ancestor down to the chosen person. Each side branch is another child of that father. Choose a name to light up its path.">A tree of fathers from the earliest recorded ancestor down to the chosen person. Each side branch is another child of that father. Choose a name to light up its path.</p></div>
-        <div class="dg-wrap" id="diagram"></div>
-        <p class="note" data-t="Father links come straight from the database. Where two verses give different fathers, the explicit one is used.">Father links come straight from the database. Where two verses give different fathers, the explicit one is used.</p>
-      </section>
-      <section class="view" id="view-fam" hidden>
-        <div><h2 class="title" id="t-fam">Family</h2><p class="sub" data-t="Parents and siblings above, spouses and their children below. Where the database names no other parent, the children sit in the dashed group.">Parents and siblings above, spouses and their children below. Where the database names no other parent, the children sit in the dashed group.</p></div>
-        <div class="tabs" role="group" aria-label="Family view" style="width:max-content;max-width:100%;flex-wrap:wrap">
-          <button class="tab" type="button" data-fv="tree" aria-pressed="true" data-t="Tree">Tree</button>
-          <button class="tab" type="button" data-fv="order" aria-pressed="false" data-t="By verse order">By verse order</button>
-          <button class="tab" type="button" data-fv="spouse" aria-pressed="false" data-t="By spouse">By spouse</button>
-        </div>
-        <div class="dg-wrap" id="famdiagram"></div>
-        <div id="famlist" class="sons-grid" hidden></div>
-      </section>
-    </main>
+    </section>
+
+    <div class="body">
+      <main id="main">
+        <section class="panel" id="view-line" role="tabpanel">
+          <div class="phead"><h2 id="t-line"></h2>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="treebar"><button type="button" id="sc-l" aria-label="Scroll back">←</button><button type="button" id="sc-r" aria-label="Scroll forward">→</button></div><div class="seg" role="group" aria-label="Generations shown"><button type="button" id="fold-on" aria-pressed="false" data-t="Key generations">Key generations</button><button type="button" id="fold-off" aria-pressed="true" data-t="All">All</button></div></div>
+          </div>
+          <p class="hint" data-t="Father to son, left to right, from the earliest recorded ancestor. Names hanging below a father are his other children. Drag to pan, or use the arrow keys to walk the line.">Father to son, left to right, from the earliest recorded ancestor. Names hanging below a father are his other children. Drag to pan, or use the arrow keys to walk the line.</p>
+          <div class="htree" id="spine" role="group" aria-label="Lineage"></div>
+        </section>
+        <section class="panel" id="view-fam" role="tabpanel" hidden>
+          <div class="phead"><h2 id="t-fam"></h2>
+            <div class="seg" role="group" aria-label="Family view"><button type="button" data-fv="house" aria-pressed="true" data-t="By household">By household</button><button type="button" data-fv="order" aria-pressed="false" data-t="By verse order">By verse order</button></div>
+          </div>
+          <p class="hint" data-t="Order follows the order the verses list people, which may not be birth or marriage order.">Order follows the order the verses list people, which may not be birth or marriage order.</p>
+          <div class="fam" id="fam"></div>
+        </section>
+      </main>
+      <aside class="detail" id="detail" aria-live="polite"></aside>
+    </div>
   </div>
+
+  <footer class="foot"><span><b>●</b> <span data-t="Data from the STEP Bible database">Data from the STEP Bible database</span></span><span data-t="Where two verses give different fathers, the explicit one is used.">Where two verses give different fathers, the explicit one is used.</span></footer>
 </div>
 <script>
 (function(){
   var MODE='__MODE__';
-  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
-  var V=null,sel={g:0,leaf:null},fsel=null,FN={},tabNow='line',fview='tree';
-  /* ---------- language: English / Amharic ---------- */
-  var D={"STEP Bible database": "የSTEP Bible መረጃ ቋት", "Search a person, for example Solomon": "ሰው ይፈልጉ፣ ለምሳሌ ሰሎሞን", "Lineage": "ዘር ሐረግ", "Family": "ቤተሰብ", "Pick a person": "ሰው ይምረጡ", "Bible lineage": "የመጽሐፍ ቅዱስ ዘር ሐረግ", "Position in the line": "በመስመሩ ውስጥ ያለው ቦታ", "A tree of fathers from the earliest recorded ancestor down to the chosen person. Each side branch is another child of that father. Choose a name to light up its path.": "ከመጀመሪያው ከተመዘገበው ቅድመ አያት ጀምሮ እስከ ተመረጠው ሰው ድረስ የአባቶች ዛፍ። እያንዳንዱ የጎን ቅርንጫፍ የዚያ አባት ሌላ ልጅ ነው። መንገዱን ለማብራት አንድ ስም ይምረጡ።", "Father links come straight from the database. Where two verses give different fathers, the explicit one is used.": "የአባትነት ግንኙነቶች በቀጥታ ከመረጃ ቋቱ የተወሰዱ ናቸው። ሁለት ጥቅሶች የተለያዩ አባቶችን ሲሰጡ በግልጽ የተጻፈው ጥቅም ላይ ይውላል።", "Parents and siblings above, spouses and their children below. Where the database names no other parent, the children sit in the dashed group.": "ወላጆች እና ወንድሞችና እህቶች ከላይ፣ የትዳር ጓደኞች እና ልጆቻቸው ከታች ይታያሉ። መረጃ ቋቱ ሌላ ወላጅ ካልጠቀሰ ልጆቹ በነጠብጣብ ሣጥኑ ውስጥ ይገኛሉ።", "Tree": "ዛፍ", "By verse order": "በጥቅስ ቅደም ተከተል", "By spouse": "በትዳር ጓደኛ", "Generations": "ትውልዶች", "Branches": "ቅርንጫፎች", "Tribe": "ነገድ", "Role": "መግለጫ", "Spouses": "የትዳር ጓደኞች", "Children": "ልጆች", "Brothers": "ወንድሞች", "Sisters": "እህቶች", "Not recorded": "አልተመዘገበም", "None recorded": "አልተመዘገበም", "Father": "አባት", "Mother": "እናት", "Son": "ወንድ ልጅ", "Daughter": "ሴት ልጅ", "Child": "ልጅ", "Brother": "ወንድም", "Sister": "እህት", "Half-brother": "ግማሽ ወንድም", "Half-sister": "ግማሽ እህት", "Wife": "ሚስት", "Husband": "ባል", "Concubine": "ቁባት", "Partner": "የትዳር ጓደኛ", "Other parent": "ሌላው ወላጅ", "Selected": "የተመረጠ", "Selected · she": "የተመረጠች", "Selected person": "የተመረጠው ሰው", "Side branch": "የጎን ቅርንጫፍ", "Son in this line": "በመስመሩ ውስጥ ያለ ልጅ", "In the line": "በመስመሩ ውስጥ", "No": "አይደለም", "Yes": "አዎ", "Recorded": "ተመዝግቧል", "Not named": "አልተጠቀሰም", "Earliest ancestor recorded in this line.": "በዚህ መስመር የተመዘገበው የመጀመሪያው ቅድመ አያት።", "Pick a person to start": "ለመጀመር ሰው ይምረጡ", "Search for a person above to build their lineage and family.": "ዘር ሐረጋቸውንና ቤተሰባቸውን ለማየት ከላይ ሰው ይፈልጉ።", "Could not load that person.": "ይህን ሰው መጫን አልተቻለም።", "No one found.": "ማንም አልተገኘም።", "In the order the verses name them": "ጥቅሶቹ በሚጠቅሷቸው ቅደም ተከተል", "Verse order, not always birth order": "የጥቅስ ቅደም ተከተል፣ ሁልጊዜ የልደት ቅደም ተከተል አይደለም", "No spouse recorded": "የትዳር ጓደኛ አልተመዘገበም", "Nothing in the database": "በመረጃ ቋቱ ውስጥ ምንም የለም", "No children named": "ልጅ አልተጠቀሰም", "Other parent not named": "ሌላው ወላጅ አልተጠቀሰም", "Order follows the order the verses list people, which may not be birth or marriage order.": "ቅደም ተከተሉ ጥቅሶቹ ሰዎችን የሚዘረዝሩበትን ይከተላል፤ ይህ የልደት ወይም የጋብቻ ቅደም ተከተል ላይሆን ይችላል።", "Father not named in the database": "አባት በመረጃ ቋቱ አልተጠቀሰም", "Mother not named in the database": "እናት በመረጃ ቋቱ አልተጠቀሰችም", "Other children listed: ": "የተዘረዘሩ ሌሎች ልጆች፡ "};
-  var LANG='en',AM={},BK={},RAW=null;
+  var $=function(i){return document.getElementById(i)};var DET=document.getElementById('detail');
+  var V=null,RAW=null,tabNow='line',fview='house',folded=false,sel={g:0,leaf:null},fsel='self';
+
+  /* ---------- language ---------- */
+  var D={"Bible lineage":"የመጽሐፍ ቅዱስ ዘር ሐረግ","Search a person, for example Solomon":"ሰው ይፈልጉ፣ ለምሳሌ ሰሎሞን","Lineage":"ዘር ሐረግ","Family":"ቤተሰብ","Trace anyone in Scripture":"በመጽሐፍ ቅዱስ ያለን ማንኛውንም ሰው ይከታተሉ","Search for a person to see their father line back to the earliest recorded ancestor, and their whole household.":"ከመጀመሪያው ከተመዘገበው ቅድመ አያት ጀምሮ ያለውን የአባት መስመራቸውንና ቤተሰባቸውን በሙሉ ለማየት ሰው ይፈልጉ።","Data from the STEP Bible database":"መረጃው ከSTEP Bible መረጃ ቋት","Where two verses give different fathers, the explicit one is used.":"ሁለት ጥቅሶች የተለያዩ አባቶችን ሲሰጡ በግልጽ የተጻፈው ጥቅም ላይ ይውላል።","Key generations":"ዋና ትውልዶች","All":"ሁሉም","Father to son, left to right, from the earliest recorded ancestor. Names hanging below a father are his other children. Drag to pan, or use the arrow keys to walk the line.":"ከመጀመሪያው ከተመዘገበው ቅድመ አያት ጀምሮ ከግራ ወደ ቀኝ ከአባት ወደ ልጅ። ከአባት ሥር የተንጠለጠሉት ስሞች የእርሱ ሌሎች ልጆች ናቸው። ለማንቀሳቀስ ይጎትቱ፣ ወይም በመስመሩ ለመጓዝ የቀስት ቁልፎችን ይጠቀሙ።","By household":"በቤተሰብ","By verse order":"በጥቅስ ቅደም ተከተል","Order follows the order the verses list people, which may not be birth or marriage order.":"ቅደም ተከተሉ ጥቅሶቹ ሰዎችን የሚዘረዝሩበትን ይከተላል፤ ይህ የልደት ወይም የጋብቻ ቅደም ተከተል ላይሆን ይችላል።","generations":"ትውልዶች","spouses":"የትዳር ጓደኞች","children":"ልጆች","brothers":"ወንድሞች","sisters":"እህቶች","Tribe":"ነገድ","Generations":"ትውልዶች","Tribe of ":"ነገድ፡ ","Father":"አባት","Mother":"እናት","Son":"ወንድ ልጅ","Daughter":"ሴት ልጅ","Child":"ልጅ","Brother":"ወንድም","Sister":"እህት","Half-brother":"ግማሽ ወንድም","Half-sister":"ግማሽ እህት","Wife":"ሚስት","Husband":"ባል","Concubine":"ቁባት","Partner":"የትዳር ጓደኛ","Parents":"ወላጆች","Brothers and sisters":"ወንድሞችና እህቶች","Spouses and children":"የትዳር ጓደኞችና ልጆች","Children":"ልጆች","Other parent":"ሌላው ወላጅ","Not recorded":"አልተመዘገበም","None recorded":"አልተመዘገበም","Not named":"አልተጠቀሰም","No children named":"ልጅ አልተጠቀሰም","No spouse recorded":"የትዳር ጓደኛ አልተመዘገበም","Father not named in the database":"አባት በመረጃ ቋቱ አልተጠቀሰም","Mother not named in the database":"እናት በመረጃ ቋቱ አልተጠቀሰችም","other children":"ሌሎች ልጆች","Side branch":"የጎን ቅርንጫፍ","In the line":"በመስመሩ ውስጥ","No":"አይደለም","Son in this line":"በመስመሩ ውስጥ ያለ ልጅ","Earliest ancestor recorded in this line.":"በዚህ መስመር የተመዘገበው የመጀመሪያው ቅድመ አያት።","Selected person":"የተመረጠው ሰው","Previous":"ቀዳሚ","Next":"ቀጣይ","Could not load that person.":"ይህን ሰው መጫን አልተቻለም።","No one found.":"ማንም አልተገኘም።","Pick a person to start":"ለመጀመር ሰው ይምረጡ"};
+  var LANG='en',AM={},BK={};
   try{LANG=localStorage.getItem('lang')||(/^am/i.test(navigator.language||'')?'am':'en')}catch(e){LANG=/^am/i.test(navigator.language||'')?'am':'en'}
-  function T(s){return LANG==='am'&&D[s]?D[s]:s}
-  function nm(s){return LANG==='am'&&s&&AM[s]?AM[s]:s}
-  function rf(r){if(!r||LANG!=='am')return r;var m=/^(.*) (\d+:\d+)$/.exec(r);return m&&BK[m[1]]?BK[m[1]]+' '+m[2]:r}
-  function loc(v){ // localized copy for display; keeps original text in sub0 for logic
-    if(LANG!=='am')return v;
-    return JSON.parse(JSON.stringify(v),function(k,x){
-      if(typeof x!=='string')return x;
-      if(k==='name'||k==='mother'||k==='tribe')return nm(x);
-      if(k==='ref')return rf(x);
-      return x;
-    });
-  }
-  function subs(o){ // add localized label next to each original sub
-    (function w(x){if(!x||typeof x!=='object')return;if(typeof x.sub==='string'){x.sub0=x.sub;x.sub=T(x.sub)}for(var k in x)if(typeof x[k]==='object')w(x[k])})(o);return o;
-  }
+  var am=function(){return LANG==='am'};
+  function T(s){return am()&&D[s]?D[s]:s}
+  function nm(s){return am()&&s&&AM[s]?AM[s]:s}
+  function rf(r){if(!r||!am())return r;var m=/^(.*) (\d+:\d+)$/.exec(r);return m&&BK[m[1]]?BK[m[1]]+' '+m[2]:r}
+  function loc(v){if(!am())return JSON.parse(JSON.stringify(v));return JSON.parse(JSON.stringify(v),function(k,x){if(typeof x!=='string')return x;if(k==='name'||k==='mother'||k==='tribe')return nm(x);if(k==='ref')return rf(x);return x})}
+  function subs(o){(function w(x){if(!x||typeof x!=='object')return;if(typeof x.sub==='string'){x.sub0=x.sub;x.sub=T(x.sub)}for(var k in x)if(typeof x[k]==='object')w(x[k])})(o);return o}
+  function poss(n,en){return am()?'የ'+n+' '+en[1]:n+'’s '+en[0]}
+  function ord(n){if(am())return n+'ኛ';var s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
   function applyStatic(){
-    document.documentElement.lang=LANG==='am'?'am':'en';
+    document.documentElement.lang=am()?'am':'en';
     document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=T(e.getAttribute('data-t'))});
     document.querySelectorAll('[data-tp]').forEach(function(e){e.placeholder=T(e.getAttribute('data-tp'))});
-    $('lg-en').setAttribute('aria-pressed',LANG==='en');$('lg-am').setAttribute('aria-pressed',LANG==='am');
-    if(!RAW){$('kicker').textContent=T('Pick a person');$('h1').textContent=T('Bible lineage');$('t-line').textContent=T('Lineage');$('t-fam').textContent=T('Family');$('person').innerHTML='<p>'+T('Search for a person above to build their lineage and family.')+'</p>'}
+    $('lg-en').setAttribute('aria-pressed',!am());$('lg-am').setAttribute('aria-pressed',am());
+    suggest();
   }
-  function setLang(l){
-    if(l===LANG)return;LANG=l;try{localStorage.setItem('lang',l)}catch(e){}
-    var g=sel.g,leaf=sel.leaf,fs=fsel;
-    applyStatic();
-    if(RAW){render(RAW,true);if(tabNow==='fam'){famPick(FN[fs]?fs:'self')}else pick(Math.min(g,V.chain.length),leaf)}
-    if(MODE==='mcp')size();
-  }
-
+  function setLang(l){if(l===LANG)return;LANG=l;try{localStorage.setItem('lang',l)}catch(e){}applyStatic();if(RAW)render(RAW,true);size()}
 
   /* ---------- data bridge: MCP host or plain HTTP ---------- */
-  var pend={},nid=1,hostOK=false;
+  var pend={},nid=1;
   function rpc(method,params){return new Promise(function(res,rej){var id=nid++;pend[id]={res:res,rej:rej};window.parent.postMessage({jsonrpc:'2.0',id:id,method:method,params:params},'*');setTimeout(function(){if(pend[id]){delete pend[id];rej(new Error('timeout'))}},20000)})}
   function note(method,params){window.parent.postMessage({jsonrpc:'2.0',method:method,params:params||{}},'*')}
   window.addEventListener('message',function(ev){
     var m=ev.data;if(!m||m.jsonrpc!=='2.0')return;
     if(m.id!=null&&!m.method&&pend[m.id]){var p=pend[m.id];delete pend[m.id];m.error?p.rej(new Error(m.error.message||'error')):p.res(m.result);return}
-    if(m.method==='ui/notifications/tool-result'){handle(m.params&&m.params.structuredContent)}
+    if(m.method==='ui/notifications/tool-result')handle(m.params&&m.params.structuredContent);
     if(m.method==='ui/resource-teardown'&&m.id!=null)window.parent.postMessage({jsonrpc:'2.0',id:m.id,result:{}},'*');
   });
-  function handle(sc){if(!sc)return;if(sc.am)for(var k in sc.am)AM[k]=sc.am[k];if(sc.books)BK=sc.books;if(sc.view){render(sc.view)}else if(sc.results){showResults(sc.results,true)}}
+  function handle(sc){if(!sc)return;if(sc.am)for(var k in sc.am)AM[k]=sc.am[k];if(sc.books)BK=sc.books;if(sc.view)render(sc.view);else if(sc.results)showResults(sc.results)}
   function callTool(name,args){
     if(MODE==='mcp')return rpc('tools/call',{name:name,arguments:args}).then(function(r){if(r&&r.isError)throw new Error('tool error');return r.structuredContent||{}});
     if(name==='search_people')return fetch('api/search?q='+encodeURIComponent(args.query)).then(function(r){return r.json()});
     return fetch('api/person?id='+encodeURIComponent(args.person_id)).then(function(r){if(!r.ok)throw new Error('not found');return r.json()});
   }
   function loadPerson(id){
-    $('main').classList.add('busy');
-    callTool('show_person',{person_id:id}).then(function(sc){$('main').classList.remove('busy');handle(sc)}).catch(function(){$('main').classList.remove('busy');$('person').innerHTML='<p>'+T('Could not load that person.')+'</p>'});
-  }
-
-  /* ---------- search ---------- */
-  var st;
-  $('q').addEventListener('input',function(){
-    clearTimeout(st);var v=this.value.trim();
-    if(v.length<2){$('results').hidden=true;return}
-    st=setTimeout(function(){callTool('search_people',{query:v}).then(function(sc){showResults(sc.results||[],false)}).catch(function(){})},220);
-  });
-  document.addEventListener('click',function(e){if(!e.target.closest('.search'))$('results').hidden=true});
-  function showResults(list,fromHost){
-    var box=$('results');box.innerHTML='';
-    if(!list.length){var d=document.createElement('div');d.className='note';d.style.padding='8px 10px';d.textContent=T('No one found.');box.appendChild(d)}
-    list.forEach(function(r){
-      var b=document.createElement('button');b.type='button';
-      var n=document.createElement('b');n.textContent=nm(r.name);b.appendChild(n);
-      if(r.description){var s=document.createElement('small');s.textContent=r.description;b.appendChild(s)}
-      b.addEventListener('click',function(){box.hidden=true;$('q').value=nm(r.name);loadPerson(r.id)});
-      box.appendChild(b);
-    });
-    box.hidden=false;
+    $('main').classList.add('busy');DET.classList.add('busy');
+    callTool('show_person',{person_id:id}).then(function(sc){done();handle(sc)}).catch(function(){done();DET.innerHTML='<div class="in"><p>'+T('Could not load that person.')+'</p></div>'});
+    function done(){$('main').classList.remove('busy');DET.classList.remove('busy')}
   }
 
   /* ---------- helpers ---------- */
-  function mk(n,at,par){var e=document.createElementNS(NS,n);for(var k in at)e.setAttribute(k,at[k]);if(par)par.appendChild(e);return e}
   function el(t,c,txt,par){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e}
-  function ord(n){if(LANG==='am')return n+'ኛ';var s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
-  function keyAct(g,f){g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();f()}})}
-  function personCard(o){
-    var p=$('person');p.innerHTML='';
-    el('div','gen',o.gen,p);el('div','name',o.name,p);
-    var rel=el('div','rel',null,p);
-    o.pairs.forEach(function(x){var d=el('div','',null,rel);el('span','',x[0],d);el('b','',x[1],d)});
-    if(o.text)el('p','',o.text,p);
-    if(o.id&&o.id!==V.person.id){var b=el('button','open',LANG==='am'?'የ'+o.name+' ዛፍ ክፈት':'Open '+o.name+'’s tree',p);b.type='button';b.addEventListener('click',function(){$('q').value=o.name;loadPerson(o.id)})}
+  function btn(c,txt,par,f){var b=el('button',c,txt,par);b.type='button';if(f)b.addEventListener('click',f);return b}
+  var narrow=function(){return window.matchMedia('(max-width:860px)').matches};
+
+  /* ---------- search ---------- */
+  var st,hits=[],hi=-1;
+  $('q').addEventListener('input',function(){
+    clearTimeout(st);var v=this.value.trim();
+    if(v.length<2){$('results').hidden=true;return}
+    st=setTimeout(function(){callTool('search_people',{query:v}).then(function(sc){if(sc.am)for(var k in sc.am)AM[k]=sc.am[k];showResults(sc.results||[])}).catch(function(){})},200);
+  });
+  $('q').addEventListener('keydown',function(e){
+    if($('results').hidden||!hits.length)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hi=(hi+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;hits.forEach(function(b,i){b.classList.toggle('on',i===hi)});hits[hi].scrollIntoView({block:'nearest'})}
+    else if(e.key==='Enter'){e.preventDefault();(hits[hi>=0?hi:0]).click()}
+    else if(e.key==='Escape'){$('results').hidden=true}
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==$('q')&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName)){e.preventDefault();$('q').focus()}});
+  document.addEventListener('click',function(e){if(!e.target.closest('.search'))$('results').hidden=true});
+  function showResults(list){
+    var box=$('results');box.innerHTML='';hits=[];hi=-1;
+    if(!list.length)el('div','none',T('No one found.'),box);
+    list.forEach(function(r){
+      var b=btn('',null,box,function(){box.hidden=true;$('q').value='';loadPerson(r.id)});b.setAttribute('role','option');
+      el('b','',nm(r.name),b);if(r.description)el('small','',r.description,b);hits.push(b);
+    });
+    box.hidden=false;
+  }
+  function suggest(){
+    var s=$('suggest');s.innerHTML='';
+    [['Mary','Mary_1'],['Ruth','Ruth_1'],['David','David_1'],['Solomon','Solomon_1'],['Jesus','Jesus_1']].forEach(function(x){btn('chip',nm(x[0]),s,function(){loadPerson(x[1])})});
   }
 
-  /* ---------- render everything ---------- */
-  function render(v){
+  /* ---------- render ---------- */
+  function render(v,keep){
+    var fresh=!RAW||RAW.person.id!==v.person.id;
     RAW=v;V=subs(loc(v));var P=V.person,S=V.stats;
-    $('kicker').textContent=LANG==='am'?'የ'+P.name+' የአባት መስመር':(P.sex==='female'?'Daughter line of ':'Father line of ')+P.name;
-    $('h1').textContent=P.name;$('t-line').textContent=LANG==='am'?'የ'+P.name+' ዘር ሐረግ':P.name+'’s lineage';$('t-fam').textContent=LANG==='am'?'የ'+P.name+' ቤተሰብ':P.name+'’s family';
-    var TL=$('tiles');TL.innerHTML='';
-    var shortDesc=(P.description||'').replace(/\s*\(.*?\)/g,'').replace(/\s+,/g,',').trim();
-    [['Generations',S.generations,'ok'],['Branches',S.branches,'a'],['Tribe',P.tribe?nm(P.tribe):'Not recorded','sm'],['Role',shortDesc||'Not recorded','sm'],
-     ['Spouses',S.spouses,'ok'],['Children',S.children,'a'],['Brothers',S.brothers,'ok'],['Sisters',S.sisters,'a']].forEach(function(t){
-      var d=el('div','tile',null,TL),k=el('div','k',null,d);
-      if(t[2]!=='sm')el('span','dot'+(t[2]==='a'?' a':''),null,k);el('span','',T(t[0]),k);
-      el('div','v'+(t[2]==='sm'?' sm':''),T(String(t[1])),d);
-    });
+    $('empty').hidden=true;$('app').hidden=false;
+    var bits=[];if(P.tribe)bits.push(T('Tribe of ')+P.tribe);
+    $('kick').textContent=bits.join(' · ')||T('Selected person');
+    $('h1').textContent=P.name;
+    $('desc').textContent=P.description||'';$('desc').hidden=!P.description;
+    var F=$('facts');F.innerHTML='';
+    [[S.generations,'generations'],[S.spouses,'spouses'],[S.children,'children'],[S.brothers,'brothers'],[S.sisters,'sisters']].forEach(function(f){var li=el('li','',null,F);el('b','',String(f[0]),li);el('span','',T(f[1]),li)});
+    $('c-line').textContent=S.generations;$('c-fam').textContent=V.parents.length+V.siblings.length+V.spouses.length+V.children.length+V.unplaced.length;
+    $('t-line').textContent=poss(P.name,['line','ዘር ሐረግ']);$('t-fam').textContent=poss(P.name,['household','ቤተሰብ']);
+    if(fresh||!keep){sel={g:V.chain.length,leaf:null};fsel='self';more={}}
+    if(fresh&&V.chain.length<2)tabNow='fam';
     buildLine();buildFam();
-    if(tabNow==='fam')famPick(fsel);else pick(sel.g,null);
-    famView(fview);
-    if(MODE==='mcp')size();
+    tab(tabNow);
   }
 
-  /* ---------- lineage tree ---------- */
-  var nodeEls=[],edgeEls=[],leafEls=[],leafEdges=[],ticks=[];
-  function buildLine(){
-    var C=V.chain,N=C.length;sel={g:N,leaf:null};
-    var host=$('diagram');host.innerHTML='';nodeEls=[];edgeEls=[];leafEls=[];leafEdges=[];ticks=[];
-    var ti=$('ticks');ti.innerHTML='';ti.style.gridTemplateColumns='repeat('+N+',minmax(0,1fr))';
-    for(var g=1;g<=N;g++)(function(g){var t=el('button','tick',null,ti);t.type='button';t.title='#'+g+' '+C[g-1].name;t.setAttribute('aria-label','#'+g+' '+C[g-1].name);t.addEventListener('click',function(){pick(g,null)});ticks[g]=t})(g);
-    $('l0').textContent=C[0].name;$('l1').textContent=N>1?C[N-1].name:'';
-    var W=140,H=52,LW=92,LH=38,PX=104,PY=84,X0=24,Y0=12,SX=X0+W/2,maxX=X0+W;
-    C.forEach(function(x){if(x.sib.length)maxX=Math.max(maxX,X0+W+40+x.sib.length*PX-12)});
-    var tw=maxX+24,th=Y0*2+(N-1)*PY+H+(C[N-1].sib.length?0:0);
-    var svg=mk('svg',{viewBox:'0 0 '+tw+' '+th,role:'group','aria-label':'Lineage'},host);svg.style.width=tw+'px';
-    var gE=mk('g',{},svg),gN=mk('g',{},svg);
-    C.forEach(function(p,i){
-      var g=i+1;if(!p.sib.length||g===N)return;
-      var top=Y0+g*PY,busY=top-18;leafEls[g]=[];leafEdges[g]=[];
-      p.sib.forEach(function(sb,k){
-        var lx=X0+W+40+k*PX,cx=lx+LW/2;
-        leafEdges[g][k]=mk('path',{class:'dg-edge leaf',d:'M'+SX+' '+(Y0+(g-1)*PY+H)+'V'+busY+'H'+cx+'V'+(top+(H-LH)/2)},gE);
-        var l=mk('g',{class:'dg-node dg-leaf',tabindex:'0',role:'button','aria-label':sb.name+', child of '+p.name,transform:'translate('+lx+' '+(top+(H-LH)/2)+')'},gN);
-        mk('rect',{width:LW,height:LH,rx:11},l);
-        var t=mk('text',{class:'dg-name',x:LW/2,y:LH/2+5,'text-anchor':'middle'},l);t.textContent=sb.name.length>9?sb.name.slice(0,8)+'…':sb.name;
-        var f=function(){pick(g,k)};l.addEventListener('click',f);keyAct(l,f);leafEls[g][k]=l;
-      });
-    });
-    C.forEach(function(p,i){
-      var g=i+1,y=Y0+i*PY;
-      if(g>1)edgeEls[g]=mk('path',{class:'dg-edge',d:'M'+SX+' '+(y-PY+H)+'V'+y},gE);
-      var n=mk('g',{class:'dg-node',tabindex:'0',role:'button','aria-label':'#'+g+' '+p.name,transform:'translate('+X0+' '+y+')'},gN);
-      mk('rect',{width:W,height:H,rx:16},n);
-      var a=mk('text',{class:'dg-num',x:12,y:19},n);a.textContent='#'+g;
-      var b=mk('text',{class:'dg-name',x:12,y:42},n);b.textContent=p.name.length>11?p.name.slice(0,10)+'…':p.name;
-      var f=function(){pick(g,null)};n.addEventListener('click',f);keyAct(n,f);nodeEls[g]=n;
-    });
+  /* ---------- lineage spine ---------- */
+  function visible(){
+    var C=V.chain,N=C.length,keep=[];
+    for(var i=0;i<N;i++){var g=i+1;keep[g]=!folded||g===1||g===N||g===N-1||C[i].sib.length>0||g===sel.g}
+    for(var g2=2;g2<N;g2++)if(!keep[g2]&&keep[g2-1]&&keep[g2+1])keep[g2]=true;
+    return keep;
   }
-  function paint(){
-    var N=V.chain.length;
-    for(var i=1;i<=N;i++){
-      var onLine=i<sel.g||(sel.leaf!==null&&i===sel.g);
-      nodeEls[i].setAttribute('class','dg-node'+(onLine?' lit':'')+(i===sel.g&&sel.leaf===null?' sel':''));
-      if(edgeEls[i])edgeEls[i].setAttribute('class','dg-edge'+(i<=sel.g?' lit':''));
-      ticks[i].className='tick'+(onLine?' lit':'')+(i===sel.g&&sel.leaf===null?' sel':'');
-      if(leafEls[i])leafEls[i].forEach(function(l,k){var on=sel.g===i&&sel.leaf===k;l.setAttribute('class','dg-node dg-leaf'+(on?' sel':''));leafEdges[i][k].setAttribute('class','dg-edge leaf'+(on?' lit':''))});
+  var more={};
+  function buildLine(){
+    var C=V.chain,N=C.length,box=$('spine');box.innerHTML='';
+    $('fold-on').setAttribute('aria-pressed',folded);$('fold-off').setAttribute('aria-pressed',!folded);
+    var keep=visible(),g=1,lit=function(i){return i<sel.g||(sel.leaf!==null&&i===sel.g)};
+    while(g<=N){
+      if(!keep[g]){
+        var a=g;while(g<=N&&!keep[g])g++;var b=g-1;
+        var fc=el('div','hcol',null,box),fp=btn('fp'+(lit(b)?' lit':''),null,fc,function(){folded=false;pick(sel.g,sel.leaf)});
+        el('span','',am()?(b-a+1)+' ትውልዶች':(b-a+1)+' generations',fp);el('b','',C[a-1].name+(b>a?' → '+C[b-1].name:''),fp);
+        continue;
+      }
+      (function(g){
+        var p=C[g-1],col=el('div','hcol',null,box);col.dataset.g=g;
+        var on=g===sel.g&&sel.leaf===null;
+        var c=btn('lc'+(g===N?' me':'')+(on?' sel':lit(g)?' lit':''),null,col,function(){pick(g,null);focusRow()});
+        c.setAttribute('aria-label','#'+g+' '+p.name);c.title=p.name;
+        el('span','meta','#'+g+(p.ref?' · '+p.ref:''),c);el('span','nm',p.name,c);
+        if(p.sib.length&&g<N){
+          var K=el('div','kids',null,col);el('div','klbl',T('other children'),K);
+          var lim=more[g]||sel.g===g?p.sib.length:Math.min(p.sib.length,5),last;
+          p.sib.slice(0,lim).forEach(function(sb,k){last=btn('kid'+(sel.g===g&&sel.leaf===k?' sel':''),null,K,function(){pick(g,k)});el('span','',sb.name,last);last.title=sb.name});
+          if(lim<p.sib.length){last=btn('kid more',null,K,function(){more[g]=1;buildLine();size()});el('span','','+'+(p.sib.length-lim)+(am()?' ተጨማሪ':' more'),last)}
+          var st=el('div','stem'+(sel.g===g&&sel.leaf!==null?' lit':''),null,K);
+          requestAnimationFrame(function(){st.style.height=(last.offsetTop+15-22)+'px'});
+        }
+      })(g);
+      g++;
     }
+    requestAnimationFrame(function(){var t=box.querySelector('.lc.sel,.kid.sel');if(!t)return;var c=t.closest('.hcol'),x=c.offsetLeft-box.clientWidth/2+c.offsetWidth/2;if(Math.abs(box.scrollLeft-x)>box.clientWidth/2-c.offsetWidth)box.scrollTo({left:x,behavior:box.dataset.ready?'smooth':'auto'});box.dataset.ready=1});
+  }
+  function slot(){var s=el('div','slot');s.style.gridColumn='1/-1';return s}
+  function placeDetail(){
+    var d=DET;
+    document.querySelector('.body').classList.toggle('wide',tabNow==='line');
+    if(narrow()&&tabNow==='fam'){var s=document.querySelector('#fam .slot');if(s){s.appendChild(d);return}}
+    if(d.parentNode!==document.querySelector('.body'))document.querySelector('.body').appendChild(d);
   }
   function pick(g,k){
-    sel={g:g,leaf:k};paint();var C=V.chain,N=C.length,pos=$('pos');
+    sel={g:g,leaf:k};buildLine();var C=V.chain,N=C.length,d=DET;d.innerHTML='';
     if(k===null){
-      var x=C[g-1];pos.innerHTML='#'+g+'<small>'+(LANG==='am'?' ከ ':' of ')+N+'</small>';
-      var bits=[];if(x.ref)bits.push(LANG==='am'?'የአባትነት ግንኙነቱ የተመዘገበው በ'+x.ref+' ነው።':'Father link recorded at '+x.ref+'.');
-      if(x.sib.length)bits.push(T('Other children listed: ')+x.sib.map(function(s){return s.name}).join(', ')+'.');
-      if(g===1)bits.unshift(T('Earliest ancestor recorded in this line.'));
-      if(g===N&&V.person.description)bits.unshift(V.person.description+'.');
-      personCard({id:x.id,gen:LANG==='am'?'ትውልድ '+g:'Generation '+g,name:x.name,pairs:[[T('Father'),g>1?C[g-2].name:T('None recorded')],[T('Son in this line'),g<N?C[g].name:'–']],text:bits.join(' ')});
+      var x=C[g-1],top=el('div','top',null,d);
+      el('p','kick',am()?'ትውልድ '+g+' ከ '+N:'Generation '+g+' of '+N,top);el('h2','nm2',x.name,top);
+      var inn=el('div','in',null,d);
+      var m=el('div','',null,inn),bar=el('div','meter',null,m);el('i','',null,bar).style.width=(g/N*100)+'%';
+      var ml=el('div','meterl',null,m);el('span','',C[0].name,ml);el('span','',C[N-1].name,ml);
+      var kv=el('div','kv',null,inn);
+      pair(kv,T('Father'),g>1?C[g-2].name:T('None recorded'),g>1?function(){pick(g-1,null)}:null);
+      pair(kv,T('Son in this line'),g<N?C[g].name:'–',g<N?function(){pick(g+1,null)}:null);
+      if(x.ref)el('span','verse',(am()?'የአባትነት ግንኙነት፡ ':'Father link · ')+x.ref,inn);
+      var t=[];if(g===1&&N>1)t.push(T('Earliest ancestor recorded in this line.'));if(g===N&&V.person.description)t.push(V.person.description+'.');
+      if(t.length)el('p','',t.join(' '),inn);
+      if(x.sib.length&&g<N){var sc=el('div','chips',null,inn);x.sib.forEach(function(s,i){btn('chip',s.name,sc,function(){pick(g,i)})})}
+      var nav=el('div','nav',null,inn);
+      btn('','← '+T('Previous'),nav,function(){pick(g-1,null);focusRow()}).disabled=g<=1;
+      btn('',T('Next')+' →',nav,function(){pick(g+1,null);focusRow()}).disabled=g>=N;
+      if(x.id!==V.person.id)openBtn(inn,x);
     }else{
-      var par=C[g-1],sb=par.sib[k];pos.innerHTML=(LANG==='am'?'ቅርንጫፍ<small> በ #':'Branch<small> at #')+g+'</small>';
-      personCard({id:sb.id,gen:T('Side branch'),name:sb.name,pairs:[[T('Father'),par.name],[T('In the line'),T('No')]],text:sb.ref?(LANG==='am'?'የተመዘገበው በ'+sb.ref+' ነው።':'Recorded at '+sb.ref+'.'):''});
+      var par=C[g-1],sb=par.sib[k],top2=el('div','top',null,d);
+      el('p','kick',T('Side branch'),top2);el('h2','nm2',sb.name,top2);
+      var in2=el('div','in',null,d),kv2=el('div','kv',null,in2);
+      pair(kv2,T('Father'),par.name,function(){pick(g,null)});pair(kv2,T('In the line'),T('No'));
+      if(sb.ref)el('span','verse',sb.ref,in2);
+      openBtn(in2,sb);
     }
+    placeDetail();size();
   }
+  function focusRow(){var r=document.querySelector('#spine .lc.sel');if(r)r.focus({preventScroll:true})}
+  $('spine').addEventListener('keydown',function(e){
+    var d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!V||!d)return;e.preventDefault();
+    var g=Math.max(1,Math.min(V.chain.length,sel.g+d));pick(g,null);focusRow();
+  });
+  (function(){var t=$('spine'),x0=0,s0=0,on=false,moved=false;
+    t.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse')return;on=true;moved=false;x0=e.clientX;s0=t.scrollLeft});
+    window.addEventListener('pointermove',function(e){if(!on)return;var dx=e.clientX-x0;if(Math.abs(dx)>4){moved=true;t.classList.add('drag')}if(moved)t.scrollLeft=s0-dx});
+    window.addEventListener('pointerup',function(){on=false;setTimeout(function(){t.classList.remove('drag')},0)});
+    t.addEventListener('click',function(e){if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+    $('sc-l').addEventListener('click',function(){t.scrollBy({left:-t.clientWidth*.8,behavior:'smooth'})});
+    $('sc-r').addEventListener('click',function(){t.scrollBy({left:t.clientWidth*.8,behavior:'smooth'})});
+  })();
+  function pair(kv,k,v,f){var d=el('div','',null,kv);el('span','',k,d);if(f)btn('',v,d,f);else el('b','',v,d)}
+  function openBtn(par,o){btn('go',(am()?'የ'+o.name+' ዘር ሐረግ ክፈት':'Open '+o.name+'’s line')+' →',par,function(){loadPerson(o.id)})}
 
-  /* ---------- family tree ---------- */
-  var FW=96,FH=46,FP=108,FX=24;
-  function fnode(svg,key,x,y,o,parents,edges){
-    var g=mk('g',{class:'dg-node dg-fam',tabindex:'0',role:'button','aria-label':o.name+', '+o.sub,transform:'translate('+x+' '+y+')'},svg);
-    mk('rect',{width:FW,height:FH,rx:14},g);
-    var t=mk('text',{class:'dg-name',x:FW/2,y:21,'text-anchor':'middle'},g);t.textContent=o.name.length>10?o.name.slice(0,9)+'…':o.name;
-    var u=mk('text',{class:'dg-sub',x:FW/2,y:37,'text-anchor':'middle'},g);u.textContent=o.sub;
-    var f=function(){famPick(key)};g.addEventListener('click',f);keyAct(g,f);
-    FN[key]={el:g,o:o,parents:parents||[],edges:edges||[]};
+  /* ---------- family ---------- */
+  var FN={};
+  function pcard(par,key,o,cls){
+    var b=btn('pc'+(cls?' '+cls:'')+(fsel===key?' sel':''),null,par,function(){famPick(key)});FN[key]=o;
+    el('span','r',o.sub,b);el('span','n',o.name,b);if(o.ref)el('span','f',o.ref,b);return b;
   }
-  function fedge(svg,d,dash){return mk('path',{class:'dg-edge'+(dash?' dash':''),d:d},svg)}
+  function pchip(par,key,o,self){FN[key]=o;var b=btn('chip'+(self?' self':'')+(fsel===key&&!self?' sel':''),o.name,par,function(){famPick(key)});if(!self&&o.sub)el('small','',o.sub,b);return b}
   function buildFam(){
-    var host=$('famdiagram');host.innerHTML='';FN={};
-    var P=V.person,sibs=V.siblings.slice(),self={id:P.id,name:P.name,sub:T('Selected'),ref:null,pos:P.pos};
-    var row=sibs.map(function(s){return {k:'s:'+s.id,o:s}});
-    row.push({k:'self',o:self});
-    row.sort(function(a,b){return (a.o.pos||0)-(b.o.pos||0)});
-    var hasPar=V.parents.length>0,yA=12,yB=hasPar?104:12;
-    var sp=V.spouses,gw=[],cur=FX;
-    sp.forEach(function(s){var n=Math.max(1,s.kids.length);gw.push({x:cur,w:n*FP});cur+=n*FP+14});
-    var yC=yB+148,yD=yC+96,yE=(sp.some(function(s){return s.kids.length})?yD+122:yC+96);
-    var rowW=row.length*FP-(FP-FW),tw=Math.max(cur-14,rowW,V.unplaced.length*FP+24)+FX*2;
-    var th=(V.unplaced.length?yE+100:(sp.length?(sp.some(function(s){return s.kids.length})?yD+FH+20:yC+FH+20):yB+FH+20));
-    var svg=mk('svg',{viewBox:'0 0 '+tw+' '+th,role:'group','aria-label':'Family of '+P.name},host);svg.style.width=tw+'px';
-    var gE=mk('g',{},svg),gN=mk('g',{},svg),bx=FX,mid=bx+rowW/2;
-    var selIdx=row.findIndex(function(r){return r.k==='self'}),dc=bx+selIdx*FP+FW/2;
-    var eJ=[];
-    if(hasPar){
-      var busB=yB-18;
-      row.forEach(function(r,k){var cx=bx+k*FP+FW/2;eJ[k]=fedge(gE,'M'+mid+' '+(yA+FH+8)+'V'+busB+'H'+cx+'V'+yB)});
-      var pw=V.parents.length===2?2*FW+12:FW,px=mid-pw/2;
-      V.parents.forEach(function(p,i){var x=px+i*(FW+12);
-        fedge(gE,'M'+(x+FW/2)+' '+(yA+FH)+'V'+(yA+FH+8)+'H'+mid);
-        fnode(gN,'p:'+p.id,x,yA,p,[],[])});
-    }
-    var busC=yC-18,eW=[],eK=[];
-    sp.forEach(function(s,k){
-      var wx=gw[k].x+gw[k].w/2-FW/2,wc=wx+FW/2;
-      eW[k]=fedge(gE,'M'+dc+' '+(yB+FH)+'V'+busC+'H'+wc+'V'+yC);eK[k]=[];
-      s.kids.forEach(function(c,j){var cx=gw[k].x+j*FP+FW/2;eK[k][j]=fedge(gE,'M'+wc+' '+(yC+FH)+'V'+(yD-18)+'H'+cx+'V'+yD)});
-    });
-    var eO=null;
-    if(V.unplaced.length)eO=fedge(gE,'M'+dc+' '+(yB+FH)+'V'+busC+'H10V'+(yE+40)+'H'+FX,true);
-    row.forEach(function(r,k){var x=bx+k*FP;
-      if(r.k==='self')fnode(gN,'self',x,yB,{id:P.id,name:P.name,sub:T(P.sex==='female'?'Selected · she':'Selected'),ref:null},hasPar?V.parents.map(function(p){return 'p:'+p.id}):[],hasPar?[eJ[k]]:[]);
-      else fnode(gN,r.k,x,yB,r.o,V.parents.map(function(p){return 'p:'+p.id}),hasPar?[eJ[k]]:[]);
-    });
-    sp.forEach(function(s,k){
-      var wx=gw[k].x+gw[k].w/2-FW/2,wk='w:'+s.id;
-      fnode(gN,wk,wx,yC,s,['self'],[eW[k]]);
-      s.kids.forEach(function(c,j){fnode(gN,'c:'+c.id,gw[k].x+j*FP,yD,c,['self',wk],[eW[k],eK[k][j]])});
-    });
-    if(V.unplaced.length){
-      var pw2=V.unplaced.length*FP+24-(FP-FW);
-      mk('rect',{class:'dg-panel',x:FX,y:yE,width:pw2,height:86,rx:18},gN);
-      var cap=mk('text',{class:'dg-cap',x:FX+16,y:yE+20},gN);cap.textContent=T((P.sex==='female'?'Father':'Mother')+' not named in the database');
-      V.unplaced.forEach(function(o,k){fnode(gN,'u:'+o.id,FX+12+k*FP,yE+30,o,['self'],[eO])});
-    }
-    fsel='self';
-  }
-  function famPaint(){
-    if(!FN[fsel])fsel='self';var c=FN[fsel],lit={};c.parents.forEach(function(p){lit[p]=1});
-    for(var id in FN){FN[id].el.setAttribute('class','dg-node dg-fam'+(lit[id]?' lit':'')+(id===fsel?' sel':''));FN[id].edges.forEach(function(e){if(e)e.setAttribute('class',e.getAttribute('class').replace(' lit',''))})}
-    c.edges.forEach(function(e){if(e)e.setAttribute('class',e.getAttribute('class')+' lit')});
-  }
-  function famPick(key){
-    fsel=key;famPaint();var f=FN[fsel].o;
-    if(fsel==='self'){personCard({id:V.person.id,gen:T('Selected person'),name:V.person.name,pairs:[[T('Father'),(V.parents.filter(function(p){return p.sub0==='Father'})[0]||{name:T('Not recorded')}).name],[T('Mother'),(V.parents.filter(function(p){return p.sub0==='Mother'})[0]||{name:T('Not recorded')}).name]],text:V.person.description?V.person.description+'.':''});}
-    else{
-      var isKid=/^(Son|Daughter|Child)$/.test(f.sub0||f.sub);
-      personCard({id:f.id,gen:LANG==='am'?'በ'+V.person.name+' ቤተሰብ ውስጥ':'In '+V.person.name+'’s family',name:f.name,pairs:[[LANG==='am'?'ከ'+V.person.name+' ጋር ያለው ግንኙነት':'Relation to '+V.person.name,f.sub],isKid?[T('Other parent'),f.mother||T('Not named')]:[T('Recorded'),f.ref?T('Yes'):'–']],text:f.ref?(LANG==='am'?'የተመዘገበው በ'+f.ref+' ነው።':'Recorded at '+f.ref+'.'):''});
-    }
-    $('pos').innerHTML=T('Family');
-  }
-
-  /* ---------- list views ---------- */
-  function card(title,ref,items,host){
-    var d=el('div','era',null,host);el('h2','',title,d);if(ref)el('p','ref',ref,d);
-    var ol=el('ol','',null,d);
-    items.forEach(function(it){var li=el('li','',null,ol);el('b','',it[0],li);el('em','',it[1],li).style.fontStyle='normal';el('span','',it[2]||'',li)});
-  }
-  function famView(v){
-    fview=v;
-    document.querySelectorAll('[data-fv]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-fv')===v)});
-    $('famdiagram').hidden=v!=='tree';$('famlist').hidden=v==='tree';
-    var h=$('famlist');h.innerHTML='';if(!V||v==='tree')return;
-    if(v==='order'){
-      var kids=V.children.map(function(k,i){return [ord(i+1),k.name,[k.sub,k.mother?(LANG==='am'?'እናት ፡ ':'mother ')+k.mother:'',k.ref||''].filter(Boolean).join(' · ')]});
-      card(LANG==='am'?'የ'+V.person.name+' ልጆች':V.person.name+'’s children',T('In the order the verses name them'),kids.length?kids:[['–',T('None recorded'),'']],h);
-      var sb=V.siblings.map(function(s,i){return [ord(i+1),s.name,[s.sub,s.ref||''].filter(Boolean).join(' · ')]});
-      card(LANG==='am'?'የ'+V.person.name+' ወንድሞችና እህቶች':V.person.name+'’s brothers and sisters',T('Verse order, not always birth order'),sb.length?sb:[['–',T('None recorded'),'']],h);
+    var h=$('fam'),P=V.person;h.innerHTML='';FN={};
+    document.querySelectorAll('[data-fv]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-fv')===fview)});
+    var selfO={id:P.id,name:P.name,sub:T('Selected person'),ref:null};FN.self=selfO;
+    function sec(title){var s=el('div','sec',null,h);el('h3','',title,s);return s}
+    if(fview==='house'){
+      var s1=sec(T('Parents')),c1=el('div','cards',null,s1);
+      if(V.parents.length)V.parents.forEach(function(p){pcard(c1,'p:'+p.id,p)});else el('p','hint',T('None recorded'),c1);
+      if(isIn(['p:']))s1.appendChild(slot());
+      var s2=sec(T('Brothers and sisters')),c2=el('div','chips',null,s2);
+      var row=V.siblings.map(function(s){return {k:'s:'+s.id,o:s}});row.push({k:'self',o:selfO,me:1,pos:P.pos});
+      row.sort(function(a,b){return (a.o.pos||a.pos||0)-(b.o.pos||b.pos||0)});
+      row.forEach(function(r){pchip(c2,r.k,r.o,r.me)});
+      if(isIn(['s:']))s2.appendChild(slot());
+      var s3=sec(T('Spouses and children'));
+      if(!V.spouses.length&&!V.unplaced.length)el('p','hint',T('No spouse recorded'),s3);
+      var HS=el('div','houses',null,s3);
+      V.spouses.forEach(function(sp){
+        var hs=el('div','house',null,HS);pcard(hs,'w:'+sp.id,sp);
+        var kd=el('div','kids',null,hs);
+        if(sp.kids.length){var cc=el('div','chips',null,kd);sp.kids.forEach(function(c){pchip(cc,'c:'+c.id,c)})}else el('span','none',T('No children named'),kd);
+      });
+      if(V.unplaced.length){
+        var hu=el('div','house dash',null,HS);hu.style.gridColumn='1/-1';el('div','cap',T((P.sex==='female'?'Father':'Mother')+' not named in the database'),hu);
+        var ku=el('div','kids',null,hu),cu=el('div','chips',null,ku);V.unplaced.forEach(function(c){pchip(cu,'c:'+c.id,c)});
+      }
+      if(isIn(['w:','c:']))s3.appendChild(slot());
     }else{
-      if(!V.spouses.length)card(T('No spouse recorded'),'',[['–',T('Nothing in the database'),'']],h);
-      V.spouses.forEach(function(s,i){card(ord(i+1)+(LANG==='am'?'ኛ ፡ ':' listed: ')+s.name,[s.sub,s.ref||''].filter(Boolean).join(' · '),s.kids.length?s.kids.map(function(k,j){return [ord(j+1),k.name,k.ref||'']}):[['–',T('No children named'),'']],h)});
-      if(V.unplaced.length)card(T('Other parent not named'),'',V.unplaced.map(function(k,j){return [ord(j+1),k.name,[k.sub,k.ref||''].filter(Boolean).join(' · ')]}),h);
+      var s4=sec(poss(P.name,['children','ልጆች'])),o4=el('ol','ordered',null,s4);
+      V.children.forEach(function(c){var li=el('li','',null,o4);FN['c:'+c.id]=c;btn('',c.name,li,function(){famPick('c:'+c.id)});el('span','',[c.sub,c.mother?(am()?'እናት፡ ':'mother ')+c.mother:'',c.ref||''].filter(Boolean).join(' · '),li)});
+      if(!V.children.length)el('p','hint',T('None recorded'),s4);
+      if(isIn(['c:']))s4.appendChild(slot());
+      var s5=sec(T('Brothers and sisters')),o5=el('ol','ordered',null,s5);
+      V.siblings.forEach(function(s){var li=el('li','',null,o5);FN['s:'+s.id]=s;btn('',s.name,li,function(){famPick('s:'+s.id)});el('span','',[s.sub,s.ref||''].filter(Boolean).join(' · '),li)});
+      if(!V.siblings.length)el('p','hint',T('None recorded'),s5);
+      if(isIn(['s:']))s5.appendChild(slot());
+      V.parents.forEach(function(p){FN['p:'+p.id]=p});V.spouses.forEach(function(sp){FN['w:'+sp.id]=sp});
+      if(isIn(['p:','w:','self']))h.insertBefore(slot(),h.firstChild);
     }
-    var n=el('p','note',T('Order follows the order the verses list people, which may not be birth or marriage order.'),h);n.style.gridColumn='1/-1';
+    if(fsel==='self'&&!h.querySelector('.slot'))h.insertBefore(slot(),h.firstChild);
   }
-  document.querySelectorAll('[data-fv]').forEach(function(b){b.addEventListener('click',function(){famView(b.getAttribute('data-fv'));if(MODE==='mcp')size()})});
+  function isIn(pre){return pre.some(function(p){return fsel.indexOf(p)===0})}
+  function famPick(key){
+    if(!V)return;fsel=key;buildFam();if(!FN[fsel]){fsel='self';buildFam()}
+    var f=FN[fsel],P=V.person,d=DET;d.innerHTML='';
+    var top=el('div','top',null,d);
+    el('p','kick',fsel==='self'?T('Selected person'):f.sub,top);el('h2','nm2',f.name,top);
+    var inn=el('div','in',null,d),kv=el('div','kv',null,inn);
+    if(fsel==='self'){
+      var fa=V.parents.filter(function(p){return p.sub0==='Father'})[0],mo=V.parents.filter(function(p){return p.sub0==='Mother'})[0];
+      pair(kv,T('Father'),fa?fa.name:T('Not recorded'),fa?function(){famPick('p:'+fa.id)}:null);
+      pair(kv,T('Mother'),mo?mo.name:T('Not recorded'),mo?function(){famPick('p:'+mo.id)}:null);
+      if(P.description)el('p','',P.description+'.',inn);
+    }else{
+      pair(kv,am()?'ከ'+P.name+' ጋር':'Relation to '+P.name,f.sub);
+      var kid=/^(Son|Daughter|Child)$/.test(f.sub0||'');
+      if(kid)pair(kv,T('Other parent'),f.mother||T('Not named'));
+      else if(f.kids)pair(kv,T('Children'),String(f.kids.length));
+      if(f.ref)el('span','verse',f.ref,inn);
+      openBtn(inn,f);
+    }
+    placeDetail();size();
+  }
+  document.querySelectorAll('[data-fv]').forEach(function(b){b.addEventListener('click',function(){fview=b.getAttribute('data-fv');famPick(fsel)})});
+  $('fold-on').addEventListener('click',function(){folded=true;pick(sel.g,sel.leaf)});
+  $('fold-off').addEventListener('click',function(){folded=false;pick(sel.g,sel.leaf)});
 
   /* ---------- tabs ---------- */
   function tab(k){
     tabNow=k;
     $('tab-line').setAttribute('aria-selected',k==='line');$('tab-fam').setAttribute('aria-selected',k==='fam');
     $('view-line').hidden=k!=='line';$('view-fam').hidden=k!=='fam';
-    if(!V)return;
-    if(k==='fam')famPick(fsel||'self');else pick(sel.g,sel.leaf);
-    if(MODE==='mcp')size();
+    if(!V)return;if(k==='fam')famPick(fsel);else pick(sel.g,sel.leaf);
   }
   $('tab-line').addEventListener('click',function(){tab('line')});$('tab-fam').addEventListener('click',function(){tab('fam')});
+  window.addEventListener('resize',function(){if(V)placeDetail()});
 
   /* ---------- host sizing and start ---------- */
-  var sz;function size(){clearTimeout(sz);sz=setTimeout(function(){note('ui/notifications/size-changed',{width:Math.ceil(document.documentElement.scrollWidth),height:Math.ceil(document.documentElement.scrollHeight)})},60)}
+  var sz;function size(){if(MODE!=='mcp')return;clearTimeout(sz);sz=setTimeout(function(){note('ui/notifications/size-changed',{width:Math.ceil(document.documentElement.scrollWidth),height:Math.ceil(document.documentElement.scrollHeight)})},60)}
   $('lg-en').addEventListener('click',function(){setLang('en')});$('lg-am').addEventListener('click',function(){setLang('am')});
   applyStatic();
   if(MODE==='mcp'){
-    rpc('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'bible-lineage',version:'1.0.0'},appCapabilities:{}})
-      .then(function(){note('ui/notifications/initialized');hostOK=true;if(window.ResizeObserver)new ResizeObserver(size).observe(document.body)})
-      .catch(function(){});
+    rpc('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'bible-lineage',version:'1.1.0'},appCapabilities:{}})
+      .then(function(){note('ui/notifications/initialized');if(window.ResizeObserver)new ResizeObserver(size).observe(document.body)}).catch(function(){});
   }else{
-    var id=new URLSearchParams(location.search).get('id')||'David_1';loadPerson(id);
+    var id=new URLSearchParams(location.search).get('id');if(id)loadPerson(id);
   }
 })();
 </script>
