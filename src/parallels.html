@@ -253,7 +253,7 @@ button.chip{cursor:pointer}button.chip:hover{border-color:var(--gold)}
   function load(ref,withRefs){
     if(!ref||busy)return;busy=true;$('app').classList.add('busy');$('err').hidden=true;
     lookup(ref,withRefs).then(function(p){busy=false;$('app').classList.remove('busy');render(p);
-      if(MODE!=='mcp'){var u=new URL(location.href);u.searchParams.set('ref',ref);if(withRefs)u.searchParams.set('with',withRefs);else u.searchParams.delete('with');history.replaceState(null,'',u)}
+      if(MODE!=='mcp')try{var u=new URL(location.href);u.searchParams.set('ref',ref);if(withRefs)u.searchParams.set('with',withRefs);else u.searchParams.delete('with');history.replaceState(null,'',u)}catch(e){}
       window.scrollTo({top:0,behavior:'smooth'})
     }).catch(function(e){busy=false;$('app').classList.remove('busy');showErr(e.message)});
   }
