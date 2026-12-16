@@ -2,6 +2,9 @@
 import { neon } from '@neondatabase/serverless';
 import { buildGraph, buildView, searchPeople, KIN_TYPES } from './graph.js';
 import uiHtml from './ui.html';
+import AM_NAMES from './data/amharic-names.json';
+import AM_BOOKS from './data/amharic-books.json';
+import { BOOKS } from './graph.js';
 
 const RES_URI = 'ui://bible-lineage/person.html';
 const MIME = 'text/html;profile=mcp-app';
@@ -14,13 +17,54 @@ async function graph(env) {
   const sql = neon(env.DATABASE_URL);
   const run = t => (typeof sql.query === 'function' ? sql.query(t) : sql(t)); // works on old and new driver versions
   const kin = KIN_TYPES.map(t => `'${t}'`).join(',');
-  const [people, rels] = await Promise.all([
+  const [people, rels, names] = await Promise.all([
     run('select person_id, person_name, unique_attribute, tribe, sex from bd_people'),
-    run(`select person_id_1, relationship_type, person_id_2, relationship_category, book, chapter_n, verse_n from bd_person_relationships where relationship_type in (${kin})`)
+    run(`select person_id_1, relationship_type, person_id_2, relationship_category, book, chapter_n, verse_n from bd_person_relationships where relationship_type in (${kin})`),
+    run('select unique_name, ustrong, all_names from proper_names order by ref_count desc nulls last').catch(() => [])
   ]);
   const g = buildGraph(people, rels);
+  g.am = amharicLookup(names);
   cache = { at: Date.now(), graph: g };
   return g;
+}
+
+// English name -> Amharic name. proper_names links each name to a Strong's number; the Amharic
+// form for each number was extracted from an open Amharic Bible text (see README).
+const normName = n => String(n).toLowerCase().replace(/[^a-z0-9]/g, '');
+// Search accepts English or Amharic: an Amharic query is mapped back to the English names it matches.
+function findPeople(g, q, limit = 15) {
+  if (!/[\u1200-\u137F]/.test(q)) return searchPeople(g, q, limit);
+  const seen = new Set(), out = [];
+  for (const [en, am] of g.am) {
+    if (!am.includes(q.trim())) continue;
+    for (const r of searchPeople(g, en, 8)) if (normName(r.name) === en && !seen.has(r.id)) { seen.add(r.id); out.push(r); }
+    if (out.length >= limit) break;
+  }
+  return out.slice(0, limit);
+}
+function amharicLookup(rows) {
+  const m = new Map();
+  for (const r of rows) {
+    const d = String(r.ustrong || '').match(/^([HG])0*(\d+)/);
+    const am = d && AM_NAMES[d[1] + d[2]];
+    if (!am) continue;
+    const names = [String(r.unique_name || '').split('@')[0], ...String(r.all_names || '').split(/\s+or\s+/)];
+    for (const n of names) { const k = normName(n); if (k && !m.has(k)) m.set(k, am); }
+  }
+  return m;
+}
+const BOOKS_AM = Object.fromEntries(Object.entries(BOOKS).map(([c, en]) => [en, AM_BOOKS[c]]).filter(x => x[1]));
+// Attach Amharic forms for every name in a result so the page can switch language without another call.
+function withAm(g, sc) {
+  const am = {};
+  (function walk(o) {
+    if (!o || typeof o !== 'object') return;
+    for (const [k, v] of Object.entries(o)) {
+      if ((k === 'name' || k === 'mother' || k === 'tribe') && typeof v === 'string') { const a = g.am && g.am.get(normName(v)); if (a) am[v] = a; }
+      else walk(v);
+    }
+  })(sc);
+  return { ...sc, am, books: BOOKS_AM };
 }
 
 const json = (obj, status = 200, extra = {}) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json', ...CORS, ...extra } });
@@ -55,22 +99,22 @@ function summary(v) {
 async function callTool(env, name, a = {}) {
   const g = await graph(env);
   if (name === 'search_people') {
-    const results = searchPeople(g, String(a.query || ''));
-    return { content: [{ type: 'text', text: results.length ? results.map(r => `${r.id}: ${r.name}${r.description ? ' - ' + r.description : ''}`).join('\n') : 'No one found.' }], structuredContent: { results } };
+    const results = findPeople(g, String(a.query || ''));
+    return { content: [{ type: 'text', text: results.length ? results.map(r => `${r.id}: ${r.name}${r.description ? ' - ' + r.description : ''}`).join('\n') : 'No one found.' }], structuredContent: withAm(g, { results }) };
   }
   if (name === 'show_person') {
     let id = a.person_id;
     if (!id || !g.people.has(id)) {
       const q = String(a.name || id || '');
-      const found = searchPeople(g, q, 8);
+      const found = findPeople(g, q, 8);
       const exact = found.filter(r => r.name.toLowerCase() === q.toLowerCase());
       if (found.length === 1) id = found[0].id;
       else if (exact.length === 1) id = exact[0].id;
-      else if (found.length) return { content: [{ type: 'text', text: 'Several people match. Ask which one, then call show_person with person_id:\n' + found.map(r => `${r.id}: ${r.name}${r.description ? ' - ' + r.description : ''}`).join('\n') }], structuredContent: { results: found } };
+      else if (found.length) return { content: [{ type: 'text', text: 'Several people match. Ask which one, then call show_person with person_id:\n' + found.map(r => `${r.id}: ${r.name}${r.description ? ' - ' + r.description : ''}`).join('\n') }], structuredContent: withAm(g, { results: found }) };
       else return { isError: true, content: [{ type: 'text', text: 'No person found for that input.' }] };
     }
     const view = buildView(g, id);
-    return { content: [{ type: 'text', text: summary(view) }], structuredContent: { view } };
+    return { content: [{ type: 'text', text: summary(view) }], structuredContent: withAm(g, { view }) };
   }
   return { isError: true, content: [{ type: 'text', text: 'Unknown tool ' + name }] };
 }
@@ -110,10 +154,11 @@ export default {
       return json(batch ? out : out[0]);
     }
     try {
-      if (url.pathname === '/api/search') return json({ results: searchPeople(await graph(env), url.searchParams.get('q') || '') });
+      if (url.pathname === '/api/search') { const g = await graph(env); return json(withAm(g, { results: findPeople(g, url.searchParams.get('q') || '') })); }
       if (url.pathname === '/api/person') {
-        const v = buildView(await graph(env), url.searchParams.get('id') || '');
-        return v ? json({ view: v }) : json({ error: 'not found' }, 404);
+        const g = await graph(env);
+        const v = buildView(g, url.searchParams.get('id') || '');
+        return v ? json(withAm(g, { view: v })) : json({ error: 'not found' }, 404);
       }
     } catch (e) { return json({ error: String(e.message || e) }, 500) }
     return page('web');

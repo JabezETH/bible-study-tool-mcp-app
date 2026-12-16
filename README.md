@@ -17,3 +17,13 @@ The endpoint has no login. The data is public Bible data, but anyone with the UR
 
 ## Notes
 If the Worker reports a database error, check that the `DATABASE_URL` secret is set.
+
+## Amharic toggle
+
+The EN / አማ switch in the header changes the interface text and shows Amharic names.
+
+- **UI text**: translated strings live in `src/ui.html` (the `D` table). Descriptions that come from the STEP Bible database (for example "son of Jesse") stay in English.
+- **Names**: `src/data/amharic-names.json` maps Strong's numbers to Amharic names, and `src/data/amharic-books.json` holds the Amharic book names. The Worker joins them to the database through the `proper_names` table (`ustrong`), so a name with no Amharic form falls back to English.
+- **How the names were made**: for each Strong's number, the 1954 E.C. Amharic text from [debessay/amharic-bible](https://github.com/debessay/amharic-bible) was aligned verse by verse with the Strong's-tagged KJV, and the Amharic word that appears in almost every verse containing that number was picked. Only matches that passed a confidence check are kept (about 1,350 of 2,700). They are machine-extracted, so they can contain mistakes; edit the JSON to correct one.
+- **Searching** also works in Amharic, for example `ሰሎሞን`.
+- **Licence note**: the shipped data is only short proper names, not Bible text. The underlying 1954/1962 translation is associated with the Bible Society of Ethiopia, so check its terms before commercial use.
