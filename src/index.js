@@ -11,10 +11,11 @@ let cache = null; // { at, graph }
 async function graph(env) {
   if (cache && Date.now() - cache.at < 10 * 60 * 1000) return cache.graph;
   const sql = neon(env.DATABASE_URL);
+  const run = t => (typeof sql.query === 'function' ? sql.query(t) : sql(t)); // works on old and new driver versions
   const kin = KIN_TYPES.map(t => `'${t}'`).join(',');
   const [people, rels] = await Promise.all([
-    sql.query('select person_id, person_name, unique_attribute, tribe, sex from bd_people'),
-    sql.query(`select person_id_1, relationship_type, person_id_2, relationship_category, book, chapter_n, verse_n from bd_person_relationships where relationship_type in (${kin})`)
+    run('select person_id, person_name, unique_attribute, tribe, sex from bd_people'),
+    run(`select person_id_1, relationship_type, person_id_2, relationship_category, book, chapter_n, verse_n from bd_person_relationships where relationship_type in (${kin})`)
   ]);
   const g = buildGraph(people, rels);
   cache = { at: Date.now(), graph: g };
