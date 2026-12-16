@@ -4,6 +4,8 @@ import { buildGraph, buildView, buildLineageGraph, searchPeople, KIN_TYPES } fro
 import uiHtml from './ui.html';
 import parHtml from './parallels.html';
 import { findParallels, summarize } from './parallels.js';
+import wordHtml from './wordstudy.html';
+import { studyWord, readVerse, summarize as summarizeWord } from './wordstudy.js';
 import AM_NAMES from './data/amharic-names.json';
 import AM_BOOKS from './data/amharic-books.json';
 import AM_BY_EN from './data/amharic-by-english.json';
@@ -11,6 +13,7 @@ import { BOOKS } from './graph.js';
 
 const RES_URI = 'ui://bible-lineage/person.html';
 const PAR_URI = 'ui://bible-lineage/parallels.html';
+const WORD_URI = 'ui://bible-lineage/word-study.html';
 const MIME = 'text/html;profile=mcp-app';
 const PROTOCOL = '2025-06-18';
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, mcp-session-id, mcp-protocol-version, authorization', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
@@ -111,6 +114,25 @@ const TOOLS = [
     }, required: ['passage'] },
     annotations: { readOnlyHint: true },
     _meta: { ui: { resourceUri: PAR_URI, visibility: ['model', 'app'] } }
+  },
+  {
+    name: 'show_word_study',
+    description: 'Word study of one Hebrew or Greek word, drawn as rings: the passage in the center, then how often and how the word is used in that book, in all the books by the same author, and in the whole testament (counts, usage per 10,000 words, chapter spread, and how it is translated). Shows an interactive page. Give a word with a passage (e.g. word "love", passage "1 John 4:7-12"), a Strong\'s number (e.g. G26, H2617), or just a word. With only a passage, returns the passage\'s words to choose from. Authorship follows tradition (e.g. Paul\'s 13 letters, John\'s gospel, letters and Revelation). Use the returned numbers to explain the word in your reply.',
+    inputSchema: { type: 'object', properties: {
+      word: { type: 'string', description: 'An English, Greek or Hebrew word, e.g. "love", "ἀγάπη", "hesed"' },
+      passage: { type: 'string', description: 'Optional. The passage being studied, e.g. "1 John 4:7-12". Its book is the book ring.' },
+      strong: { type: 'string', description: 'Optional. Strong\'s number, e.g. "G26" or "H2617". Wins over word.' },
+      book: { type: 'string', description: 'Optional. Book code to center on when there is no passage, e.g. "Rom", "Jhn", "Psa".' }
+    } },
+    annotations: { readOnlyHint: true },
+    _meta: { ui: { resourceUri: WORD_URI, visibility: ['model', 'app'] } }
+  },
+  {
+    name: 'word_verse',
+    description: 'One verse word by word, with a studied word marked, for the word study page.',
+    inputSchema: { type: 'object', properties: { book: { type: 'string' }, chapter: { type: 'integer' }, verse: { type: 'integer' }, strong: { type: 'string' } }, required: ['book', 'chapter', 'verse'] },
+    annotations: { readOnlyHint: true },
+    _meta: { ui: { resourceUri: WORD_URI, visibility: ['app'] } }
   }
 ];
 
@@ -128,6 +150,13 @@ async function callTool(env, name, a = {}) {
     try {
       const p = await findParallels(db(env), a.passage, a.compare_with);
       return { content: [{ type: 'text', text: summarize(p) }], structuredContent: { parallels: p } };
+    } catch (e) { return { isError: true, content: [{ type: 'text', text: e.message || String(e) }] }; }
+  }
+  if (name === 'show_word_study' || name === 'word_verse') {
+    try {
+      if (name === 'word_verse') { const v = await readVerse(db(env), String(a.book || ''), a.chapter, a.verse, a.strong); return { content: [{ type: 'text', text: v.ref + ': ' + v.words.map(w => w.t).join(' ') }], structuredContent: { verse: v } }; }
+      const w = await studyWord(db(env), a);
+      return { content: [{ type: 'text', text: summarizeWord(w) }], structuredContent: { study: w } };
     } catch (e) { return { isError: true, content: [{ type: 'text', text: e.message || String(e) }] }; }
   }
   const g = await graph(env);
@@ -169,12 +198,12 @@ async function rpc(env, m) {
     case 'tools/call':
       try { return ok(await callTool(env, m.params?.name, m.params?.arguments)); }
       catch (e) { return ok({ isError: true, content: [{ type: 'text', text: 'Lookup failed: ' + (e.message || e) }] }); }
-    case 'resources/list': return ok({ resources: [{ uri: RES_URI, name: 'Bible lineage view', mimeType: MIME }, { uri: PAR_URI, name: 'Gospel parallels view', mimeType: MIME }] });
+    case 'resources/list': return ok({ resources: [{ uri: RES_URI, name: 'Bible lineage view', mimeType: MIME }, { uri: PAR_URI, name: 'Gospel parallels view', mimeType: MIME }, { uri: WORD_URI, name: 'Word study view', mimeType: MIME }] });
     case 'resources/templates/list': return ok({ resourceTemplates: [] });
     case 'prompts/list': return ok({ prompts: [] });
     case 'resources/read':
-      if (m.params?.uri !== RES_URI && m.params?.uri !== PAR_URI) return bad(-32002, 'Unknown resource');
-      return ok({ contents: [{ uri: m.params.uri, mimeType: MIME, text: (m.params.uri === PAR_URI ? parHtml : uiHtml).replace('__MODE__', 'mcp'), _meta: { ui: { prefersBorder: false, csp: { resourceDomains: ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'] } } } }] });
+      if (![RES_URI, PAR_URI, WORD_URI].includes(m.params?.uri)) return bad(-32002, 'Unknown resource');
+      return ok({ contents: [{ uri: m.params.uri, mimeType: MIME, text: ({ [RES_URI]: uiHtml, [PAR_URI]: parHtml, [WORD_URI]: wordHtml })[m.params.uri].replace('__MODE__', 'mcp'), _meta: { ui: { prefersBorder: false, csp: { resourceDomains: ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'] } } } }] });
     default: return bad(-32601, 'Method not found: ' + m.method);
   }
 }
@@ -209,7 +238,15 @@ export default {
         try { return json({ parallels: await findParallels(db(env), url.searchParams.get('ref'), url.searchParams.get('with')) }); }
         catch (e) { return json({ error: String(e.message || e) }, /reference|read|too long/.test(e.message) ? 400 : 500); }
       }
+      if (url.pathname === '/api/word') {
+        const p = url.searchParams;
+        try {
+          if (p.get('verse')) { const [b, c, v] = p.get('verse').split('.'); return json({ verse: await readVerse(db(env), b, c, v, p.get('strong')) }); }
+          return json({ study: await studyWord(db(env), { word: p.get('word') || undefined, passage: p.get('passage') || undefined, strong: p.get('strong') || undefined, book: p.get('book') || undefined }) });
+        } catch (e) { return json({ error: String(e.message || e) }, /^(Could not|No |Give|Unknown|".*" is not)/.test(e.message || '') ? 400 : 500); }
+      }
     } catch (e) { return json({ error: String(e.message || e) }, 500) }
+    if (url.pathname === '/word' || url.pathname === '/word/') return page('web', wordHtml);
     if (url.pathname === '/parallels' || url.pathname === '/parallels/') return page('web', parHtml);
     return page('web');
   }

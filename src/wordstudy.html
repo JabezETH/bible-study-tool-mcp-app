@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Serif:wght@400;500&family=Noto+Serif+Hebrew:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f3ec;--paper:#fffdf8;--ink:#1c2230;--ink2:#3a4050;--mute:#6f6b60;--line:#e3dccb;--line2:#cfc6b0;--soft:#efe9dc;
+  --gold:#9a6418;--gold-bg:#f6ead2;--gold-line:#e2c48f;--sage:#2f6b57;--sage-bg:#e4efe9;--sage-line:#a8c8b9;
+  --shadow:0 1px 2px rgba(28,34,48,.06),0 8px 24px -12px rgba(28,34,48,.18);
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'Newsreader',Georgia,'Times New Roman',serif;--greek:'Noto Serif','Newsreader',Georgia,serif;--hebrew:'Noto Serif Hebrew','SBL Hebrew','Times New Roman',serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#15171c;--paper:#1c1f26;--ink:#ece6d8;--ink2:#cfc8b8;--mute:#9a9484;--line:#2c3039;--line2:#3b404b;--soft:#23262e;
+  --gold:#e0a856;--gold-bg:#3a2d18;--gold-line:#6b4f24;--sage:#7cc0a4;--sage-bg:#1d3029;--sage-line:#2f5446;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.6);color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+.shell{max-width:1240px;margin:0 auto;padding:16px 20px 28px}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:12px;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-size:19px;font-weight:500;white-space:nowrap}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center;flex:none}
+.mark svg{width:17px;height:17px}
+.search{position:relative;flex:1;max-width:440px;margin-left:auto}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--mute);pointer-events:none}
+.search input{width:100%;height:38px;padding:0 14px 0 36px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:14px;transition:border-color .15s,box-shadow .15s}
+.search input:focus{outline:0;border-color:var(--gold-line);box-shadow:0 0 0 3px var(--gold-bg)}
+.navlink{font-size:13px;color:var(--mute);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:var(--paper);white-space:nowrap}
+.navlink:hover{color:var(--ink);border-color:var(--gold-line)}
+.seg{display:inline-flex;gap:2px;padding:3px;background:var(--soft);border:1px solid var(--line);border-radius:999px}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:500;color:var(--mute)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(28,34,48,.12),0 0 0 1px var(--line)}
+
+/* hero */
+.hero{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px 24px 0;box-shadow:var(--shadow)}
+.kick{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:0}
+.hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(32px,4.6vw,48px);line-height:1.04;letter-spacing:-.015em;margin:4px 0 6px;overflow-wrap:anywhere}
+.desc{color:var(--ink2);margin:0;max-width:80ch;font-size:15px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;padding:0;list-style:none}
+.facts li{display:flex;align-items:baseline;gap:6px;color:var(--mute);font-size:13px}
+.facts b{font-family:var(--serif);font-size:22px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:22px;margin-top:16px;border-top:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:12px 0 11px;font-size:14px;font-weight:500;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--gold)}
+.tabs button:hover{color:var(--ink)}
+.tabs .count{display:inline-block;margin-left:6px;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--mute);font-weight:600}
+.banner{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;padding:12px 14px;border-radius:14px;background:var(--gold-bg);border:1px solid var(--gold-line);font-size:14px;color:var(--ink2)}
+.banner b{color:var(--ink)}
+.banner.soft{background:var(--soft);border-color:var(--line)}
+
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-top:18px}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.phead h2{font-family:var(--serif);font-size:22px;font-weight:500;margin:0}
+.hint{color:var(--mute);font-size:13px;margin:0 0 12px;max-width:80ch}
+body.busy #app,.busy{opacity:.5;pointer-events:none;transition:opacity .2s}
+
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 10px;font-size:13px;line-height:1.35;color:var(--ink2);white-space:nowrap}
+.chip small{color:var(--mute);margin-left:5px;font-size:11px}
+.chip.gk{font-family:var(--greek)}
+.chip.only{background:var(--gold-bg);border-color:var(--gold-line);color:var(--ink)}
+.chip.omit{background:transparent;border-style:dashed;color:var(--mute)}
+button.chip{cursor:pointer}button.chip:hover{border-color:var(--gold)}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--ink2)}
+.btn:hover{border-color:var(--gold-line);color:var(--ink)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn.pri:hover{opacity:.9;color:var(--paper)}
+
+/* empty */
+.empty{text-align:center;padding:56px 20px 64px;background:var(--paper);border:1px solid var(--line);border-radius:20px}
+.empty h1{font-family:var(--serif);font-weight:500;font-size:clamp(30px,4.5vw,44px);margin:0 0 8px}
+.empty p{color:var(--mute);margin:0 auto 18px;max-width:52ch}
+.empty .core{justify-content:center}
+.empty .chip{font-size:14px;padding:6px 14px}
+.err{color:var(--gold);font-size:14px;margin:10px 0 0}
+.foot{margin-top:16px;color:var(--mute);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.foot b{color:var(--sage)}
+
+/* search */
+.qform{display:flex;gap:8px;flex:1;max-width:620px;margin-left:auto;flex-wrap:wrap}
+.qform .search{max-width:none;margin:0;flex:1.2;min-width:150px}
+.qform .search.p{flex:1}
+.qform .search.p input{padding-left:14px}
+.qform .btn.pri{border-radius:999px;padding:0 16px;height:38px}
+
+/* hero */
+.lemma{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:4px 0 6px}
+.lemma h1{margin:0}
+.lemma .tl{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--ink2)}
+.lemma .gl{font-size:15px;color:var(--mute)}
+.orig{font-family:var(--greek)}
+[lang="he"],.he{font-family:var(--hebrew)}
+.alts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0 0;font-size:13px;color:var(--mute)}
+.hero .pad{height:18px}
+
+/* layout */
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:18px;align-items:start}
+.grid>.panel{margin-top:18px}
+
+/* rings */
+.ringwrap{position:relative;max-width:620px;margin:0 auto}
+svg.rings{display:block;width:100%;height:auto;overflow:visible;touch-action:manipulation}
+.band-bg{fill:var(--soft)}
+.seg-base{fill:var(--soft);stroke:var(--paper);stroke-width:1.2}
+.seg{fill:var(--gold);stroke:none;pointer-events:none}
+.hit{fill:transparent;stroke:var(--paper);stroke-width:1.2;cursor:pointer;outline:none}
+.hit:hover,.hit:focus-visible{stroke:var(--ink);stroke-width:1.6}
+.hit.sel{stroke:var(--ink);stroke-width:2.2}
+.hit.focus{stroke:var(--gold);stroke-width:2.4}
+.hit.mine{stroke:var(--sage);stroke-width:1.8}
+.hit.pass{stroke:var(--sage);stroke-width:2.4;stroke-dasharray:3 2}
+.ring-edge{fill:none;stroke:var(--line2);stroke-width:1}
+.core-c{fill:var(--paper);stroke:var(--gold-line);stroke-width:1.5;cursor:pointer}
+.core-c:hover{stroke:var(--gold)}
+.core-l{font-size:30px;fill:var(--ink);text-anchor:middle;pointer-events:none}
+.core-n{font-family:var(--font);font-size:12px;fill:var(--mute);text-anchor:middle;pointer-events:none}
+.core-n b,.core-n .b{font-weight:600;fill:var(--ink)}
+.pill rect{fill:var(--paper);stroke:var(--line2);stroke-width:1}
+.pill text{font-family:var(--font);font-size:11.5px;fill:var(--ink2);text-anchor:middle;dominant-baseline:central}
+.pill .k{font-weight:600;letter-spacing:.06em;text-transform:uppercase;fill:var(--gold);font-size:10px}
+.seglab{font-family:var(--font);font-size:9.5px;fill:var(--ink2);text-anchor:middle;dominant-baseline:central;pointer-events:none;font-weight:500}
+.seglab.on{fill:var(--paper)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:12px;padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-115%);box-shadow:var(--shadow);z-index:3}
+.tip b{font-weight:600}
+.scale{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);margin:10px auto 0;justify-content:center;flex-wrap:wrap}
+.scale i{display:inline-block;width:90px;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--soft),var(--gold))}
+.scale .k{display:inline-flex;align-items:center;gap:5px}
+.scale .k s{display:inline-block;width:14px;height:10px;border-radius:3px;border:2px solid var(--gold);text-decoration:none}
+.scale .k s.m{border-color:var(--sage)}
+
+/* side cards */
+.cards{display:flex;flex-direction:column;gap:10px}
+.rcard{border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:12px 14px;cursor:pointer;transition:border-color .15s,box-shadow .15s;text-align:left;width:100%;display:block}
+.rcard:hover{border-color:var(--gold-line)}
+.rcard.on{border-color:var(--gold-line);box-shadow:0 0 0 3px var(--gold-bg);background:var(--paper)}
+.rcard .k{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.rcard .row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.rcard .t{font-family:var(--serif);font-size:20px;font-weight:500;line-height:1.2}
+.rcard .n{font-family:var(--serif);font-size:24px;font-variant-numeric:tabular-nums}
+.rcard .s{font-size:12px;color:var(--mute);margin-top:2px;font-variant-numeric:tabular-nums}
+.rate{height:5px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:8px}
+.rate i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sage),var(--gold))}
+.rcard .note{font-size:12px;color:var(--mute);margin:6px 0 0;font-style:italic}
+.dnote{font-size:12px;color:var(--mute);border:1px dashed var(--line2);border-radius:12px;padding:8px 12px}
+
+.detail h3{font-family:var(--serif);font-size:22px;font-weight:500;margin:0}
+.detail .sub{font-size:13px;color:var(--mute);margin:2px 0 10px}
+.detail h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600;margin:14px 0 6px}
+.gbars{display:flex;flex-direction:column;gap:5px;font-size:13px}
+.gbars div{display:grid;grid-template-columns:minmax(70px,auto) 1fr 34px;gap:8px;align-items:center}
+.gbars span{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gbars i{height:8px;border-radius:99px;background:var(--gold-line);display:block}
+.gbars em{font-style:normal;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.mini{border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:var(--paper);font-size:12px;text-align:left;display:flex;justify-content:space-between;gap:6px}
+.mini b{font-weight:600;font-variant-numeric:tabular-nums}
+.mini.zero{opacity:.5}
+.mini.cur{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-bg)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* occurrences + passage */
+.occ{display:flex;flex-direction:column;gap:2px;max-height:420px;overflow:auto;margin:0 -6px;padding:0 6px;scrollbar-width:thin}
+.occ button{display:grid;grid-template-columns:62px auto 1fr;gap:10px;align-items:baseline;text-align:left;border:0;background:none;padding:6px 8px;border-radius:10px;font-size:13px}
+.occ button:hover{background:var(--soft)}
+.occ button.on{background:var(--gold-bg)}
+.occ .r{font-weight:600;color:var(--gold);font-variant-numeric:tabular-nums}
+.occ .f{font-family:var(--greek);font-size:16px}
+.occ .g{color:var(--mute);font-size:12px}
+.occ .pin{color:var(--sage);font-weight:700}
+.vtext{margin:6px 0 4px;padding:10px 12px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:15px;line-height:1.9}
+.vtext .w{display:inline-flex;flex-direction:column;align-items:center;margin:0 4px 6px 0;vertical-align:top;line-height:1.25}
+.vtext .w .o{font-family:var(--greek);font-size:17px}
+.vtext .w .e{font-size:11px;color:var(--mute)}
+.vtext .w.hit .o{color:var(--gold);font-weight:600}
+.vtext .w.hit{background:var(--gold-bg);border-radius:6px;padding:0 4px}
+.verses{display:flex;flex-direction:column;gap:8px}
+.verses .vh{font-size:12px;font-weight:600;color:var(--gold)}
+button.w{border:0;background:none;padding:2px 3px;border-radius:6px}
+button.w:hover{background:var(--soft)}
+.picks{display:flex;flex-wrap:wrap;gap:6px}
+.picks .chip{font-size:14px;padding:5px 12px}
+.picks .chip .orig{margin-right:6px}
+
+@media (max-width:900px){
+  .grid{grid-template-columns:1fr;gap:0}
+  .qform{max-width:none;order:3;flex-basis:100%}
+  .bar{flex-wrap:wrap}
+}
+@media (max-width:600px){
+  .shell{padding:12px 12px 22px}
+  .hero{padding:18px 16px 0}
+  .panel{padding:14px}
+  .brand span{display:none}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="bar">
+    <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="#f6f3ec" stroke-width="1.6"><circle cx="10" cy="10" r="2.2"/><circle cx="10" cy="10" r="5.2"/><circle cx="10" cy="10" r="8.2"/></svg></div><span>Word study</span></div>
+    <form class="qform" id="form" role="search">
+      <label class="search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
+        <input id="qw" type="search" placeholder="Word: love, ἀγάπη, H2617" autocomplete="off" aria-label="Word or Strong's number"></label>
+      <label class="search p"><input id="qp" type="search" placeholder="Passage (optional)" autocomplete="off" aria-label="Passage"></label>
+      <button class="btn pri" type="submit">Study</button>
+    </form>
+    <a class="navlink" id="tolineage" href="./" hidden>Lineage</a><a class="navlink" id="topar" href="./parallels" hidden>Parallels</a>
+  </header>
+
+  <section class="empty" id="empty">
+    <h1>Follow a word outward</h1>
+    <p>Pick a word in a passage and see it ring by ring: in the passage, across the book, through everything its author wrote, and in the whole testament.</p>
+    <div class="core" id="suggest"></div>
+    <p class="err" id="err" hidden></p>
+  </section>
+
+  <section class="panel" id="choose" hidden>
+    <div class="phead"><h2 id="ch-h">Pick a word</h2></div>
+    <p class="hint" id="ch-p"></p>
+    <div class="verses" id="ch-v"></div>
+    <h4 class="hint" style="margin-top:14px">Or pick from the main words</h4>
+    <div class="picks" id="ch-w"></div>
+  </section>
+
+  <div id="app" hidden>
+    <section class="hero">
+      <p class="kick" id="kick"></p>
+      <div class="lemma"><h1 id="h1" class="orig"></h1><span class="tl" id="tl"></span><span class="gl" id="gl"></span></div>
+      <p class="desc" id="desc"></p>
+      <ul class="facts" id="facts"></ul>
+      <div class="alts" id="alts"></div>
+      <div class="pad"></div>
+    </section>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="phead"><h2>Rings of use</h2></div>
+        <p class="hint">Each ring is a wider circle of the same author’s or testament’s writing. Darker gold means the word is used more often there, for its length. Select any piece to look closer.</p>
+        <div class="ringwrap" id="ringwrap"><svg class="rings" id="svg" viewBox="0 0 640 640" role="group" aria-label="Rings of use"></svg><div class="tip" id="tip" hidden></div></div>
+        <div class="scale"><span>less often</span><i></i><span>more often</span><span class="k"><s></s>this book</span><span class="k" id="k-mine"><s class="m"></s>same author</span></div>
+      </section>
+      <section class="panel">
+        <div class="cards" id="cards"></div>
+      </section>
+    </div>
+
+    <section class="panel detail" id="detail"></section>
+    <section class="panel" id="pass" hidden>
+      <div class="phead"><h2 id="pass-h">In the passage</h2></div>
+      <p class="hint">Select another word to study it instead.</p>
+      <div class="verses" id="pass-v"></div>
+    </section>
+  </div>
+
+  <footer class="foot"><span><b>●</b> Data from the STEP Bible database: Hebrew and Greek text with Strong’s numbers and word-for-word English glosses</span><span>Authorship follows tradition. Rates are uses per 10,000 words of the original text.</span></footer>
+</div>
+<script>
+(function(){
+  var MODE='__MODE__';
+  var $=function(i){return document.getElementById(i)};
+  var S=null,sel=null,openV=null,busy=false,vcache={};
+  var NS='http://www.w3.org/2000/svg',CX=320,CY=320,R0=84,GAP=0.74,TAU=Math.PI*2;
+  var EXAMPLES=[['Love in 1 John',{word:'love',passage:'1 John 4:7-12'}],['Grace in Ephesians',{word:'grace',passage:'Ephesians 2:8'}],['Hesed, steadfast love',{strong:'H2617',passage:'Psalm 136:1'}],['Faith in Hebrews',{word:'faith',passage:'Hebrews 11:1'}],['Abide in John',{word:'abide',passage:'John 15:4'}],['Shalom, peace',{strong:'H7965'}]];
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function isHe(s){return /[֐-׿]/.test(s||'')}
+  function form(o){return String(o||'').replace(/[\/\\]/g,'').replace(/׃/g,'').replace(/[.,;:·]+$/,'')}
+  function oc(o){return '<span class="orig'+(isHe(o)?' he" lang="he':'" lang="grc')+'">'+esc(form(o))+'</span>'}
+  function fmt(n){return Number(n).toLocaleString('en-US')}
+  function times(n){return n===1?'once':fmt(n)+' times'}
+
+  /* ---------- data bridge: MCP host or plain HTTP ---------- */
+  var pend={},nid=1;
+  function rpc(method,params){return new Promise(function(res,rej){var id=nid++;pend[id]={res:res,rej:rej};window.parent.postMessage({jsonrpc:'2.0',id:id,method:method,params:params},'*');setTimeout(function(){if(pend[id]){delete pend[id];rej(new Error('timeout'))}},25000)})}
+  function note(method,params){window.parent.postMessage({jsonrpc:'2.0',method:method,params:params||{}},'*')}
+  window.addEventListener('message',function(ev){
+    var m=ev.data;if(!m||m.jsonrpc!=='2.0')return;
+    if(m.id!=null&&!m.method&&pend[m.id]){var p=pend[m.id];delete pend[m.id];m.error?p.rej(new Error(m.error.message||'error')):p.res(m.result);return}
+    if(m.method==='ui/notifications/tool-result'){var sc=m.params&&m.params.structuredContent;if(sc&&sc.study)render(sc.study);else if(m.params&&m.params.isError)showErr(((m.params.content||[])[0]||{}).text)}
+    if(m.method==='ui/resource-teardown'&&m.id!=null)window.parent.postMessage({jsonrpc:'2.0',id:m.id,result:{}},'*');
+  });
+  var BASE=location.pathname.replace(/word\/?$/,'');
+  function call(name,args,key){
+    if(MODE==='mcp')return rpc('tools/call',{name:name,arguments:args}).then(function(r){if(r&&r.isError)throw new Error(((r.content||[])[0]||{}).text||'Lookup failed');return r.structuredContent[key]});
+    var qs=Object.keys(args).filter(function(k){return args[k]!=null&&args[k]!==''}).map(function(k){return k+'='+encodeURIComponent(args[k])}).join('&');
+    return fetch(BASE+'api/word?'+qs).then(function(r){return r.json().then(function(j){if(!r.ok||j.error)throw new Error(j.error||'Lookup failed');return j[key]})});
+  }
+  function load(args){
+    if(busy)return;busy=true;document.body.classList.add('busy');$('err').hidden=true;
+    call('show_word_study',args,'study').then(function(s){busy=false;document.body.classList.remove('busy');render(s);
+      if(MODE!=='mcp')try{var u=new URL(location.href);u.search='';['word','passage','strong','book'].forEach(function(k){if(args[k])u.searchParams.set(k,args[k])});history.replaceState(null,'',u)}catch(e){}
+      window.scrollTo({top:0,behavior:'smooth'});
+    }).catch(function(e){busy=false;document.body.classList.remove('busy');showErr(e.message)});
+  }
+  function showErr(msg){
+    if(S&&!$('app').hidden){$('alts').innerHTML='<div class="banner" style="margin:0">'+esc(msg||'Lookup failed.')+'</div>';return}
+    $('empty').hidden=false;$('err').textContent=msg||'Lookup failed.';$('err').hidden=false;
+  }
+
+  /* ---------- render ---------- */
+  function render(s){
+    S=s;openV=null;
+    $('empty').hidden=true;
+    if(s.choose){$('app').hidden=true;chooser(s);size();return}
+    $('choose').hidden=true;$('app').hidden=false;
+    var w=s.word,b=s.book,T=s.testament,he=w.lang==='hebrew';
+    sel={ring:s.passage?'center':'book'};
+    $('qw').value=w.strong;$('qp').value=s.passage?s.passage.label:'';
+    $('kick').textContent='Word study · '+(he?'Hebrew':'Greek')+' · '+w.strong;
+    $('h1').textContent=w.lemma;$('h1').className='orig'+(he?' he':'');$('h1').lang=he?'he':'grc';
+    $('tl').textContent=w.translit||'';$('gl').textContent=w.gloss?'“'+w.gloss+'”':'';
+    $('desc').textContent=w.def||'';
+    var facts=[];
+    if(s.passage)facts.push([s.passage.n,'in '+s.passage.label]);
+    facts.push([b.n,'in '+b.name]);
+    if(s.author)facts.push([s.author.n,'in '+s.author.name+'’s writings']);
+    facts.push([T.n,'in the '+T.name]);
+    $('facts').innerHTML=facts.map(function(f){return '<li><b>'+fmt(f[0])+'</b>'+esc(f[1])+'</li>'}).join('');
+    $('alts').innerHTML=s.alternatives&&s.alternatives.length?'<span>Not the word you meant?</span>'+s.alternatives.map(function(a){return '<button type="button" class="chip" data-strong="'+esc(a.strong)+'">'+oc(a.lemma)+' <small>'+esc(a.gloss||'')+' · '+esc(a.strong)+'</small></button>'}).join(''):'';
+    $('k-mine').hidden=!s.author;
+    rings();cards();detail();passage();size();
+  }
+
+  /* ---------- the rings ---------- */
+  function pt(r,a){return [CX+r*Math.sin(a),CY-r*Math.cos(a)]}
+  function arc(r0,r1,a0,a1){
+    var p0=pt(r1,a0),p1=pt(r1,a1),p2=pt(r0,a1),p3=pt(r0,a0),lg=a1-a0>Math.PI?1:0;
+    return 'M'+p0[0].toFixed(2)+' '+p0[1].toFixed(2)+'A'+r1+' '+r1+' 0 '+lg+' 1 '+p1[0].toFixed(2)+' '+p1[1].toFixed(2)+'L'+p2[0].toFixed(2)+' '+p2[1].toFixed(2)+'A'+r0+' '+r0+' 0 '+lg+' 0 '+p3[0].toFixed(2)+' '+p3[1].toFixed(2)+'Z';
+  }
+  function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+  // weights -> [start,end] angles around the dial, leaving a gap at the bottom for the labels
+  function layout(items,minA){
+    var avail=TAU-GAP,W=items.reduce(function(s,x){return s+x.wt},0)||1,small=0,rest=0;
+    items.forEach(function(x){x.a=x.wt/W*avail;if(x.a<minA){small+=minA;x.small=true}else rest+=x.wt});
+    var k=rest?(avail-small)/rest:0,a=Math.PI+GAP/2;
+    items.forEach(function(x){var span=x.small?minA:x.wt*k*1;x.a0=a;x.a1=a+span;a+=span});
+    return items;
+  }
+  function bands(){return S.author?[[98,160],[172,230],[242,304]]:[[98,196],[210,304]]}
+  function rings(){
+    var svg=$('svg');svg.innerHTML='';
+    var s=S,b=s.book,T=s.testament,A=s.author,bd=bands();
+    var mine={};if(A)A.books.forEach(function(x){mine[x.code]=1});
+    var defs=[];
+    // book ring: one piece per chapter
+    var maxC=Math.max.apply(null,b.chapters.concat([1]));
+    var pch={};(b.occ||[]).forEach(function(o){if(o.p)pch[o.c]=1});
+    defs.push({ring:'book',band:bd[0],items:layout(b.chapters.map(function(n,i){return {key:i+1,wt:1,n:n,heat:n/maxC,label:String(i+1),tip:'<b>'+esc(b.name+' '+(i+1))+'</b> · '+(n?times(n):'not used'),cls:pch[i+1]?'pass':''}}),0.006)});
+    function bookItems(list,ring){
+      var mx=Math.max.apply(null,list.map(function(x){return x.words?x.n/x.words:0}).concat([1e-9]));
+      return list.map(function(x){var r=x.words?x.n/x.words:0;return {key:x.code,wt:x.words,n:x.n,heat:r/mx,label:x.code,tip:'<b>'+esc(x.name)+'</b> · '+(x.n?times(x.n)+' · '+(Math.round(r*1e5)/10)+' per 10,000 words':'not used'),cls:x.code===b.code?'focus':(ring==='testament'&&mine[x.code]?'mine':'')}});
+    }
+    if(A)defs.push({ring:'author',band:bd[1],items:layout(bookItems(A.books,'author'),0.05)});
+    defs.push({ring:'testament',band:bd[bd.length-1],items:layout(bookItems(T.books,'testament'),0.012)});
+    defs.forEach(function(d){
+      var g=el('g',{'data-ring':d.ring},svg),r0=d.band[0],r1=d.band[1],pad=d.items.length>60?0.0025:0.006;
+      d.items.forEach(function(x){
+        var a0=x.a0+pad/2,a1=Math.max(x.a1-pad/2,a0+0.002);
+        el('path',{d:arc(r0,r1,a0,a1),class:'seg-base'},g);
+        var h=el('path',{d:arc(r0,r1,a0,a1),class:'hit '+x.cls,tabindex:'0',role:'button','aria-label':x.tip.replace(/<[^>]+>/g,''),'data-ring':d.ring,'data-key':x.key,style:'fill:var(--gold);fill-opacity:'+(x.n?(0.14+0.86*x.heat).toFixed(3):0)},g);
+        h._tip=x.tip;
+        var span=x.a1-x.a0,minSpan=d.ring==='book'?0.1:0.115;
+        if(span>=minSpan&&(r1-r0)>=40){var c=pt((r0+r1)/2,(x.a0+x.a1)/2);var t=el('text',{x:c[0].toFixed(1),y:c[1].toFixed(1),class:'seglab'+(x.n&&x.heat>0.55?' on':'')},g);t.textContent=x.label}
+      });
+      el('circle',{cx:CX,cy:CY,r:r1+0.5,class:'ring-edge'},g);
+    });
+    // center: the word in the passage
+    var c=el('g',{},svg);
+    var cc=el('circle',{cx:CX,cy:CY,r:R0,class:'core-c',tabindex:'0',role:'button','aria-label':'The word'+(s.passage?' in '+s.passage.label:''),'data-ring':'center'},c);
+    var lt=el('text',{x:CX,y:CY-6,class:'core-l '+(s.word.lang==='hebrew'?'he':'orig')},c);lt.textContent=s.word.lemma;
+    if(String(s.word.lemma).length>7)lt.setAttribute('style','font-size:'+Math.max(18,30-(s.word.lemma.length-7)*2)+'px');
+    var n1=el('text',{x:CX,y:CY+20,class:'core-n'},c),n2=el('text',{x:CX,y:CY+36,class:'core-n'},c);
+    if(s.passage){n1.textContent=times(s.passage.n)+' in';n2.textContent=s.passage.label}else{n1.textContent=times(s.total)+' in the';n2.textContent=s.testament.name}
+    if(String(n2.textContent).length>20)n2.setAttribute('style','font-size:10.5px');
+    // ring labels in the bottom gap, like a dial
+    var labs=[['book',b.name,b.n]];if(A)labs.push(['author',A.name,A.n]);labs.push(['testament',T.code==='NT'?'New Testament':'Old Testament',T.n]);
+    labs.forEach(function(l,i){
+      var band=bd[i],y=CY+(band[0]+band[1])/2,txt=l[1]+' · '+fmt(l[2]),w=txt.length*6.1+l[0].length*7+34;
+      var g=el('g',{class:'pill','data-ring':l[0],style:'cursor:pointer'},svg);
+      el('rect',{x:CX-w/2,y:y-11,width:w,height:22,rx:11},g);
+      var t=el('text',{x:CX,y:y},g);var k=el('tspan',{class:'k'},t);k.textContent=l[0]+'  ';var v=el('tspan',{},t);v.textContent=txt;
+    });
+    markSel();
+  }
+  function markSel(){
+    document.querySelectorAll('#svg .hit').forEach(function(h){h.classList.toggle('sel',!!sel&&h.dataset.ring===sel.ring&&String(h.dataset.key)===String(sel.key))});
+    document.querySelectorAll('#cards .rcard').forEach(function(c){c.classList.toggle('on',!!sel&&c.dataset.ring===sel.ring&&sel.key==null)});
+  }
+  var tip=$('tip');
+  $('svg').addEventListener('pointermove',function(e){
+    var h=e.target.closest('.hit');if(!h){tip.hidden=true;return}
+    var r=$('ringwrap').getBoundingClientRect();tip.innerHTML=h._tip;tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.hidden=false;
+  });
+  $('svg').addEventListener('pointerleave',function(){tip.hidden=true});
+  function pickFrom(t){
+    var h=t.closest('.hit,.core-c,.pill');if(!h)return;
+    var ring=h.dataset.ring,key=h.dataset.key;
+    if(h.classList.contains('pill')||h.classList.contains('core-c'))key=null;
+    if(ring!=='book'&&key===S.book.code){ring='book';key=null}
+    if(ring==='book'&&key!=null)key=+key;
+    sel={ring:ring,key:key};openV=null;markSel();detail();
+    if(window.innerWidth<900)$('detail').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  $('svg').addEventListener('click',function(e){pickFrom(e.target)});
+  $('svg').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pickFrom(e.target)}});
+
+  /* ---------- ring cards ---------- */
+  function cards(){
+    var s=S,T=s.testament,mx=Math.max(s.book.rate,s.author?s.author.rate:0,T.rate,0.0001),h='';
+    function card(ring,k,t,n,rate,sub,note){
+      return '<button type="button" class="rcard" data-ring="'+ring+'"><div class="k">'+k+'</div><div class="row"><div class="t">'+esc(t)+'</div><div class="n">'+fmt(n)+'</div></div>'+
+        '<div class="s">'+sub+'</div>'+(rate!=null?'<div class="rate"><i style="width:'+Math.max(2,rate/mx*100).toFixed(1)+'%"></i></div>':'')+(note?'<p class="note">'+esc(note)+'</p>':'')+'</button>';
+    }
+    function sub(x){var r=T.rate?Math.round(x.rate/T.rate*10)/10:0;return x.rate+' per 10,000 words'+(x!==T&&r?' · <b>'+r+'×</b> the testament rate':'')}
+    if(s.passage)h+=card('center','Passage',s.passage.label,s.passage.n,null,s.passage.n?'Uses in the passage':'Not in this passage');
+    h+=card('book','Book',s.book.name,s.book.n,s.book.rate,sub(s.book));
+    if(s.author)h+=card('author','Author',s.author.name+'’s writings',s.author.n,s.author.rate,s.author.books.length+' books · '+sub(s.author),s.author.note);
+    else if(s.authorNote)h+='<div class="dnote">'+esc(s.authorNote)+'</div>';
+    h+=card('testament','Testament',T.name,T.n,T.rate,T.books.filter(function(x){return x.n}).length+' of '+T.books.length+' books · '+T.rate+' per 10,000 words');
+    $('cards').innerHTML=h;markSel();
+  }
+  $('cards').addEventListener('click',function(e){var c=e.target.closest('.rcard');if(!c)return;sel={ring:c.dataset.ring};openV=null;markSel();detail();$('detail').scrollIntoView({behavior:'smooth',block:'nearest'})});
+
+  /* ---------- detail ---------- */
+  function gbars(list){
+    if(!list||!list.length)return '<p class="hint">No uses.</p>';
+    var mx=list[0][1];
+    return '<div class="gbars">'+list.map(function(g){return '<div><span>'+esc(g[0])+'</span><i style="width:'+Math.max(3,g[1]/mx*100).toFixed(1)+'%"></i><em>'+g[1]+'</em></div>'}).join('')+'</div>';
+  }
+  function minis(list,cur,attr){
+    return '<div class="minis">'+list.map(function(x){return '<button type="button" class="mini'+(x.n?'':' zero')+(x.code===cur?' cur':'')+'" '+attr+'="'+esc(x.code)+'"><span>'+esc(x.name)+'</span><b>'+x.n+'</b></button>'}).join('')+'</div>';
+  }
+  function occList(list){
+    if(!list.length)return '<p class="hint">No uses.</p>';
+    return '<div class="occ" id="occ">'+list.map(function(o){var k=S.book.code+'.'+o.c+'.'+o.v,on=openV===k;
+      return '<button type="button" data-v="'+k+'" class="'+(on?'on':'')+'"><span class="r">'+o.c+':'+o.v+(o.p?' <span class="pin" title="In your passage">●</span>':'')+'</span>'+oc(o.o)+'<span class="g">'+esc(o.t)+' · '+esc(o.g||'')+'</span></button>'+(on?'<div class="vtext" id="vt" aria-live="polite">Loading…</div>':'')}).join('')+'</div>';
+  }
+  function detail(){
+    var s=S,b=s.book,T=s.testament,A=s.author,h='',d=$('detail');
+    var r=sel||{ring:'book'};
+    if(r.ring==='center'){
+      h='<h3>'+(s.passage?'In '+esc(s.passage.label):esc(s.word.lemma))+'</h3><p class="sub">'+esc(s.word.translit)+' · '+esc(s.word.strong)+(s.word.gloss?' · “'+esc(s.word.gloss)+'”':'')+'</p>';
+      if(s.word.def)h+='<p class="desc">'+esc(s.word.def)+'</p>';
+      if(s.word.senses&&s.word.senses.length)h+='<h4>Senses in the lexicon</h4><div class="picks">'+s.word.senses.map(function(x){return '<span class="chip">'+esc(x.gloss)+' <small>'+esc(x.id)+(x.frequency?' · '+x.frequency+'×':'')+'</small></span>'}).join('')+'</div>';
+      var po=b.occ.filter(function(o){return o.p});
+      if(s.passage)h+='<h4>Uses in the passage</h4>'+occList(po);
+      h+='<h4>Translated across the '+esc(T.name)+'</h4>'+gbars(T.glosses);
+    }else if(r.ring==='book'&&r.key==null){
+      var chs=b.chapters.filter(function(n){return n}).length;
+      h='<h3>'+esc(b.name)+'</h3><p class="sub">'+times(b.n)+' in '+chs+' of '+b.chapters.length+' chapters · '+b.rate+' per 10,000 words</p>'+
+        '<h4>By chapter</h4>'+minis(b.chapters.map(function(n,i){return {code:String(i+1),name:'Ch '+(i+1),n:n}}),null,'data-ch')+
+        '<h4>How '+esc(b.name)+' translates it</h4>'+gbars(b.glosses)+
+        '<h4>Every use</h4>'+occList(b.occ);
+    }else if(r.ring==='book'){
+      var list=b.occ.filter(function(o){return o.c===r.key});
+      h='<h3>'+esc(b.name+' '+r.key)+'</h3><p class="sub">'+(list.length?times(list.length)+' in this chapter':'Not used in this chapter')+'</p>'+occList(list)+
+        '<div class="acts"><button type="button" class="btn" data-go="book">All of '+esc(b.name)+'</button></div>';
+    }else if(r.key){
+      var x=(A&&r.ring==='author'?A.books:T.books).filter(function(y){return y.code===r.key})[0]||T.books.filter(function(y){return y.code===r.key})[0];
+      var rate=x.words?Math.round(x.n/x.words*1e5)/10:0,rel=T.rate?Math.round(rate/T.rate*10)/10:0;
+      h='<h3>'+esc(x.name)+'</h3><p class="sub">'+(x.n?times(x.n)+' · '+rate+' per 10,000 words · '+rel+'× the '+esc(T.name)+' rate':'Not used in '+esc(x.name))+'</p>'+
+        '<div class="acts">'+(x.n?'<button type="button" class="btn pri" data-center="'+esc(x.code)+'">Center the rings on '+esc(x.name)+'</button>':'')+'<button type="button" class="btn" data-go="'+r.ring+'">Back to the '+(r.ring==='author'?'author':'testament')+'</button></div>';
+    }else if(r.ring==='author'&&A){
+      h='<h3>'+esc(A.name)+'’s writings</h3><p class="sub">'+times(A.n)+' in '+A.books.length+' books · '+A.rate+' per 10,000 words</p>'+(A.note?'<p class="hint">'+esc(A.note)+'</p>':'')+
+        '<h4>Book by book</h4>'+minis(A.books,b.code,'data-bk')+'<h4>How '+esc(A.name)+' translates it</h4>'+gbars(A.glosses);
+    }else{
+      var top=T.books.filter(function(y){return y.n}).sort(function(p,q){return q.n-p.n});
+      h='<h3>'+esc(T.name)+'</h3><p class="sub">'+times(T.n)+' in '+top.length+' of '+T.books.length+' books · '+T.rate+' per 10,000 words</p>'+
+        '<h4>Books that use it, most first</h4>'+minis(top,b.code,'data-bk')+'<h4>Translated as</h4>'+gbars(T.glosses);
+    }
+    d.innerHTML=h;
+    if(openV)showVerse(openV);
+    size();
+  }
+  $('detail').addEventListener('click',function(e){
+    var t;
+    if((t=e.target.closest('[data-ch]'))){sel={ring:'book',key:+t.dataset.ch};markSel();detail();return}
+    if((t=e.target.closest('[data-bk]'))){var k=t.dataset.bk;sel=k===S.book.code?{ring:'book'}:{ring:sel&&sel.ring==='author'?'author':'testament',key:k};markSel();detail();return}
+    if((t=e.target.closest('[data-go]'))){sel={ring:t.dataset.go};markSel();detail();return}
+    if((t=e.target.closest('[data-center]'))){load({strong:S.word.strong,book:t.dataset.center});return}
+    if((t=e.target.closest('[data-v]'))){openV=openV===t.dataset.v?null:t.dataset.v;detail();return}
+    if((t=e.target.closest('button.w[data-s]'))){var ref=t.dataset.ref;load({strong:t.dataset.s,passage:ref});return}
+  });
+  function verseHtml(v,ref){
+    var he=v.words.some(function(w){return isHe(w.o)});
+    return '<div class="vtext"'+(he?' dir="rtl"':'')+'>'+v.words.map(function(w){
+      var tag=w.hit||!/^[GH][0-8]/.test(w.s||'')?'span':'button';
+      return '<'+tag+(tag==='button'?' type="button" data-s="'+esc(w.s)+'" data-ref="'+esc(ref)+'" title="Study this word"':'')+' class="w'+(w.hit?' hit':'')+'"><span class="o'+(he?' he':'')+'">'+esc(form(w.o))+'</span><span class="e">'+esc(w.t)+'</span></'+tag+'>'}).join('')+'</div>';
+  }
+  function showVerse(k){
+    var box=$('vt');if(!box)return;
+    var p=k.split('.'),done=function(v){var b2=$('vt');if(b2&&openV===k){b2.outerHTML=verseHtml(v,v.ref);size()}};
+    if(vcache[k+S.word.strong])return done(vcache[k+S.word.strong]);
+    var args=MODE==='mcp'?{book:p[0],chapter:+p[1],verse:+p[2],strong:S.word.strong}:{verse:k,strong:S.word.strong};
+    call('word_verse',args,'verse').then(function(v){vcache[k+S.word.strong]=v;done(v)}).catch(function(e){var b2=$('vt');if(b2)b2.textContent='Could not load the verse: '+e.message});
+  }
+
+  /* ---------- passage ---------- */
+  function versesHtml(p){
+    return p.verses.map(function(v){var ref=bookName(p)+' '+v.c+':'+v.v;return '<div><div class="vh">'+v.c+':'+v.v+'</div>'+verseHtml(v,ref)+'</div>'}).join('');
+  }
+  function bookName(p){return p.label.replace(/\s\d.*$/,'')}
+  function passage(){
+    var p=S.passage;
+    if(!p||!p.verses||!p.verses.length){$('pass').hidden=true;return}
+    $('pass').hidden=false;$('pass-h').textContent=p.label;$('pass-v').innerHTML=versesHtml(p);
+  }
+  $('pass-v').addEventListener('click',function(e){var t=e.target.closest('button.w[data-s]');if(t)load({strong:t.dataset.s,passage:S.passage.label})});
+  function chooser(s){
+    var p=s.passage;$('choose').hidden=false;
+    $('ch-h').textContent=p?p.label:'Pick a word';$('ch-p').textContent=s.message||'Pick a word to study.';
+    $('ch-v').innerHTML=p&&p.verses?versesHtml(p):'';
+    $('ch-w').innerHTML=s.choose.map(function(c){return '<button type="button" class="chip" data-s="'+esc(c.strong)+'">'+oc(c.o)+esc(c.t)+'</button>'}).join('');
+  }
+  $('choose').addEventListener('click',function(e){var t=e.target.closest('[data-s]');if(t)load({strong:t.dataset.s,passage:S.passage&&S.passage.label})});
+  $('alts').addEventListener('click',function(e){var t=e.target.closest('[data-strong]');if(t)load({strong:t.dataset.strong,passage:S.passage&&S.passage.label})});
+
+  /* ---------- search ---------- */
+  $('form').addEventListener('submit',function(e){
+    e.preventDefault();var w=$('qw').value.trim(),p=$('qp').value.trim();if(!w&&!p)return;
+    var a={};if(/^[GHgh]\d{1,4}[A-Za-z]?$/.test(w))a.strong=w;else if(w)a.word=w;if(p)a.passage=p;load(a);
+  });
+  $('suggest').innerHTML=EXAMPLES.map(function(x,i){return '<button type="button" class="chip" data-ex="'+i+'">'+esc(x[0])+'<small>'+esc(x[1].passage||x[1].strong)+'</small></button>'}).join(' ');
+  $('suggest').addEventListener('click',function(e){var b=e.target.closest('[data-ex]');if(b)load(EXAMPLES[+b.dataset.ex][1])});
+
+  /* ---------- host sizing and start ---------- */
+  var sz;function size(){if(MODE!=='mcp')return;clearTimeout(sz);sz=setTimeout(function(){note('ui/notifications/size-changed',{width:Math.ceil(document.documentElement.scrollWidth),height:Math.ceil(document.documentElement.scrollHeight)})},60)}
+  window.__render=render;
+  if(MODE==='mcp'){
+    rpc('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'word-study',version:'1.0.0'},appCapabilities:{}})
+      .then(function(){note('ui/notifications/initialized');if(window.ResizeObserver)new ResizeObserver(size).observe(document.body)}).catch(function(){});
+  }else{
+    $('tolineage').hidden=false;$('tolineage').href=BASE||'./';$('topar').hidden=false;$('topar').href=(BASE||'./')+'parallels';
+    var sp=new URLSearchParams(location.search),a={};['word','passage','strong','book'].forEach(function(k){if(sp.get(k))a[k]=sp.get(k)});
+    if(Object.keys(a).length)load(a);
+  }
+})();
+</script>
+</body>
+</html>
