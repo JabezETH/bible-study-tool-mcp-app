@@ -44,12 +44,12 @@ function findPeople(g, q, limit = 15) {
 }
 function amharicLookup(rows) {
   const m = new Map();
+  const strongAm = r => { const d = String(r.ustrong || '').match(/^([HG])0*(\d+)/); return d && AM_NAMES[d[1] + d[2]]; };
+  // Pass 1: the entry's own name. Pass 2: alternative names ("Jacob or Israel"), which never override pass 1.
+  for (const r of rows) { const am = strongAm(r), k = normName(String(r.unique_name || '').split('@')[0]); if (am && k && !m.has(k)) m.set(k, am); }
   for (const r of rows) {
-    const d = String(r.ustrong || '').match(/^([HG])0*(\d+)/);
-    const am = d && AM_NAMES[d[1] + d[2]];
-    if (!am) continue;
-    const names = [String(r.unique_name || '').split('@')[0], ...String(r.all_names || '').split(/\s+or\s+/)];
-    for (const n of names) { const k = normName(n); if (k && !m.has(k)) m.set(k, am); }
+    const am = strongAm(r); if (!am) continue;
+    for (const n of String(r.all_names || '').split(/\s+or\s+/)) { const k = normName(n); if (k && !m.has(k)) m.set(k, am); }
   }
   return m;
 }
