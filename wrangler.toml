@@ -1,0 +1,11 @@
+name = "bible-study-tool-mcp-app"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+# Set the database URL as a secret, never in this file:
+#   npx wrangler secret put DATABASE_URL

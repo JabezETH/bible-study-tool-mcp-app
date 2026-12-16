@@ -1,0 +1,13 @@
+export const P=[],R=[];
+const person=(id,sex)=>P.push({person_id:id,person_name:id.split('_')[0],unique_attribute:'',tribe:null,sex});
+const rel=(a,t,b,cat,book,c,v)=>R.push({person_id_1:a,relationship_type:t,person_id_2:b,relationship_category:cat,book,chapter_n:c,verse_n:v});
+const kid=(f,m,k,sex,book,c,v)=>{person(k,sex);rel(f,'father',k,'inferred',book,c,v);rel(k,sex==='male'?'son':'daughter',f,'explicit',book,c,v);if(m){rel(m,'mother',k,'inferred',book,c,v);rel(k,sex==='male'?'son':'daughter',m,'explicit',book,c,v)}};
+['Terah_1','Abraham_1','Isaac_1','Jacob_1','Judah_1','Perez_1','Obed_1','Jesse_1'].forEach(x=>person(x,'male'));
+const chain=['Terah_1','Abraham_1','Isaac_1','Jacob_1','Judah_1','Perez_1','Obed_1','Jesse_1','David_1'];
+for(let i=0;i<chain.length-1;i++)rel(chain[i],'father',chain[i+1],'explicit','Rut',4,17+i);
+kid('Isaac_1',null,'Esau_1','male','Gen',25,25);kid('Jesse_1',null,'Eliab_3','male','1Sa',16,6);person('David_1','male');
+['Michal_1','Abigail_1','Ahinoam_2','Bathsheba_1'].forEach(w=>{person(w,'female');rel(w,'wife','David_1','explicit','1Sa',18,27)});
+kid('David_1','Ahinoam_2','Amnon_1','male','2Sa',3,2);kid('David_1','Abigail_1','Chileab_1','male','2Sa',3,3);
+kid('David_1','Bathsheba_1','Solomon_1','male','2Sa',12,24);kid('David_1','Bathsheba_1','Nathan_1','male','1Ch',3,5);
+kid('David_1',null,'Tamar_2','female','2Sa',13,1);kid('David_1',null,'Ibhar_1','male','2Sa',5,15);
+person('Zeruiah_1','female');rel('Zeruiah_1','sister','David_1','explicit','1Ch',2,16);

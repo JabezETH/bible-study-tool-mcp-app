@@ -1,0 +1,17 @@
+import { buildGraph, buildView, searchPeople } from '../src/graph.js';
+import { P, R } from './fixture.mjs';
+const g=buildGraph(P,R),v=buildView(g,'David_1');
+const ok=(c,m)=>{if(!c){console.error('FAIL',m);process.exit(1)}};
+ok(v.chain.map(c=>c.name).join()==='Terah,Abraham,Isaac,Jacob,Judah,Perez,Obed,Jesse,David','chain '+v.chain.map(c=>c.name));
+ok(v.chain[2].sib.length===1&&v.chain[2].sib[0].name==='Esau','Isaac sib');
+ok(v.parents.length===1&&v.parents[0].name==='Jesse','parents');
+ok(v.siblings.some(s=>s.name==='Eliab'&&s.sub==='Brother'),'bro');
+ok(v.siblings.some(s=>s.name==='Zeruiah'&&s.sub==='Sister'),'sis');
+ok(v.spouses.length===4,'spouses '+v.spouses.length);
+const bs=v.spouses.find(s=>s.name==='Bathsheba');ok(bs.kids.map(k=>k.name).join()==='Solomon,Nathan','bathsheba kids '+bs.kids.map(k=>k.name));
+ok(v.unplaced.map(k=>k.name).sort().join()==='Ibhar,Tamar','unplaced '+v.unplaced.map(k=>k.name));
+ok(v.stats.children===6,'children '+v.stats.children);
+const s=buildView(g,'Solomon_1');ok(s.parents.length===2&&s.parents[1].name==='Bathsheba','solomon parents');
+ok(s.siblings.some(x=>x.name==='Amnon'&&x.sub==='Half-brother'),'half '+JSON.stringify(s.siblings.map(x=>x.sub)));
+ok(searchPeople(g,'dav')[0].name==='David','search');
+console.log('all ok',JSON.stringify(v.stats),JSON.stringify(s.siblings.map(x=>x.name+':'+x.sub)));
