@@ -44,7 +44,8 @@ function findPeople(g, q, limit = 15) {
   return out.slice(0, limit);
 }
 function amharicLookup(rows) {
-  const m = new Map();
+  // Hand-corrected spellings where the automatic match was cut short or missed.
+  const m = new Map(Object.entries({ enoch: 'ሄኖክ', jesse: 'እሴይ', obed: 'ኢዮቤድ', hezron: 'ኤስሮም' }));
   const strongAm = r => { const d = String(r.ustrong || '').match(/^([HG])0*(\d+)/); return d && AM_NAMES[d[1] + d[2]]; };
   // Pass 1: the entry's own name. Pass 3: alternative names ("Jacob or Israel"), which never override pass 1.
   for (const r of rows) { const am = strongAm(r), k = normName(String(r.unique_name || '').split('@')[0]); if (am && k && !m.has(k)) m.set(k, am); }
