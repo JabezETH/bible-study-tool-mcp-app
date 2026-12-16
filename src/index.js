@@ -1,3 +1,4 @@
+// Bible lineage MCP Worker: serves /mcp, /api/* and the page.
 import { neon } from '@neondatabase/serverless';
 import { buildGraph, buildView, searchPeople, KIN_TYPES } from './graph.js';
 import uiHtml from './ui.html';
