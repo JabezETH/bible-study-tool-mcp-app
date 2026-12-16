@@ -2,21 +2,27 @@
 import { neon } from '@neondatabase/serverless';
 import { buildGraph, buildView, buildLineageGraph, searchPeople, KIN_TYPES } from './graph.js';
 import uiHtml from './ui.html';
+import parHtml from './parallels.html';
+import { findParallels, summarize } from './parallels.js';
 import AM_NAMES from './data/amharic-names.json';
 import AM_BOOKS from './data/amharic-books.json';
 import AM_BY_EN from './data/amharic-by-english.json';
 import { BOOKS } from './graph.js';
 
 const RES_URI = 'ui://bible-lineage/person.html';
+const PAR_URI = 'ui://bible-lineage/parallels.html';
 const MIME = 'text/html;profile=mcp-app';
 const PROTOCOL = '2025-06-18';
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, mcp-session-id, mcp-protocol-version, authorization', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
 
 let cache = null; // { at, graph }
+function db(env) {
+  const sql = neon(env.DATABASE_URL);
+  return t => (typeof sql.query === 'function' ? sql.query(t) : sql(t)); // works on old and new driver versions
+}
 async function graph(env) {
   if (cache && Date.now() - cache.at < 10 * 60 * 1000) return cache.graph;
-  const sql = neon(env.DATABASE_URL);
-  const run = t => (typeof sql.query === 'function' ? sql.query(t) : sql(t)); // works on old and new driver versions
+  const run = db(env);
   const kin = KIN_TYPES.map(t => `'${t}'`).join(',');
   const [people, rels, names] = await Promise.all([
     run('select person_id, person_name, unique_attribute, tribe, sex from bd_people'),
@@ -72,7 +78,7 @@ function withAm(g, sc) {
 }
 
 const json = (obj, status = 200, extra = {}) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json', ...CORS, ...extra } });
-const page = mode => new Response(uiHtml.replace('__MODE__', mode), { headers: { 'content-type': 'text/html; charset=utf-8', ...CORS } });
+const page = (mode, html = uiHtml) => new Response(html.replace('__MODE__', mode), { headers: { 'content-type': 'text/html; charset=utf-8', ...CORS } });
 
 const TOOLS = [
   {
@@ -95,6 +101,16 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { person_id: { type: 'string' }, up: { type: 'integer', minimum: 0, maximum: 60 }, down: { type: 'integer', minimum: 0, maximum: 12 } }, required: ['person_id'] },
     annotations: { readOnlyHint: true },
     _meta: { ui: { resourceUri: RES_URI, visibility: ['app'] } }
+  },
+  {
+    name: 'show_parallels',
+    description: 'Find the parallel accounts of a gospel passage in Matthew, Mark, Luke and John, and compare them side by side: words shared by every account, details only one gospel has, and what each one leaves out (compared by Greek lemma). Shows an interactive page. If the passage has no parallel, lists related passages about the same people. Use the returned notes to explain the differences in your reply.',
+    inputSchema: { type: 'object', properties: {
+      passage: { type: 'string', description: 'A gospel reference, e.g. "Luke 10:38-42" or "Mark 6:30-44"' },
+      compare_with: { type: 'string', description: 'Optional. Compare against these passages instead of the ones found, separated by ";", e.g. "John 12:1-8; Mark 14:3-9"' }
+    }, required: ['passage'] },
+    annotations: { readOnlyHint: true },
+    _meta: { ui: { resourceUri: PAR_URI, visibility: ['model', 'app'] } }
   }
 ];
 
@@ -108,6 +124,12 @@ function summary(v) {
 }
 
 async function callTool(env, name, a = {}) {
+  if (name === 'show_parallels') {
+    try {
+      const p = await findParallels(db(env), a.passage, a.compare_with);
+      return { content: [{ type: 'text', text: summarize(p) }], structuredContent: { parallels: p } };
+    } catch (e) { return { isError: true, content: [{ type: 'text', text: e.message || String(e) }] }; }
+  }
   const g = await graph(env);
   if (name === 'search_people') {
     const results = findPeople(g, String(a.query || ''));
@@ -147,12 +169,12 @@ async function rpc(env, m) {
     case 'tools/call':
       try { return ok(await callTool(env, m.params?.name, m.params?.arguments)); }
       catch (e) { return ok({ isError: true, content: [{ type: 'text', text: 'Lookup failed: ' + (e.message || e) }] }); }
-    case 'resources/list': return ok({ resources: [{ uri: RES_URI, name: 'Bible lineage view', mimeType: MIME }] });
+    case 'resources/list': return ok({ resources: [{ uri: RES_URI, name: 'Bible lineage view', mimeType: MIME }, { uri: PAR_URI, name: 'Gospel parallels view', mimeType: MIME }] });
     case 'resources/templates/list': return ok({ resourceTemplates: [] });
     case 'prompts/list': return ok({ prompts: [] });
     case 'resources/read':
-      if (m.params?.uri !== RES_URI) return bad(-32002, 'Unknown resource');
-      return ok({ contents: [{ uri: RES_URI, mimeType: MIME, text: uiHtml.replace('__MODE__', 'mcp'), _meta: { ui: { prefersBorder: false, csp: { resourceDomains: ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'] } } } }] });
+      if (m.params?.uri !== RES_URI && m.params?.uri !== PAR_URI) return bad(-32002, 'Unknown resource');
+      return ok({ contents: [{ uri: m.params.uri, mimeType: MIME, text: (m.params.uri === PAR_URI ? parHtml : uiHtml).replace('__MODE__', 'mcp'), _meta: { ui: { prefersBorder: false, csp: { resourceDomains: ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'] } } } }] });
     default: return bad(-32601, 'Method not found: ' + m.method);
   }
 }
@@ -183,7 +205,12 @@ export default {
         const gr = buildLineageGraph(g, q.get('id') || '', +(q.get('up') ?? 2), +(q.get('down') ?? 2));
         return gr ? json(withAm(g, { graph: gr })) : json({ error: 'not found' }, 404);
       }
+      if (url.pathname === '/api/parallels') {
+        try { return json({ parallels: await findParallels(db(env), url.searchParams.get('ref'), url.searchParams.get('with')) }); }
+        catch (e) { return json({ error: String(e.message || e) }, /reference|read|too long/.test(e.message) ? 400 : 500); }
+      }
     } catch (e) { return json({ error: String(e.message || e) }, 500) }
+    if (url.pathname === '/parallels' || url.pathname === '/parallels/') return page('web', parHtml);
     return page('web');
   }
 };
