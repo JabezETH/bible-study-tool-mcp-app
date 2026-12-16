@@ -48,6 +48,10 @@ button{cursor:pointer}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed="true"],.seg button[aria-selected="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(28,34,48,.12),0 0 0 1px var(--line)}
 
+.topar{font-size:13px;color:var(--mute);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:var(--paper);white-space:nowrap}
+.topar:hover{color:var(--ink);border-color:var(--gold-line)}
+@media (max-width:560px){.topar{display:none}}
+
 /* hero */
 .hero{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px 24px 0;box-shadow:var(--shadow)}
 .kick{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:0}
@@ -202,6 +206,7 @@ button{cursor:pointer}
       <kbd>/</kbd>
       <div class="results" id="results" role="listbox" hidden></div>
     </div>
+    <a id="toPar" class="topar" href="parallels" hidden>Gospel parallels</a>
     <div class="seg" role="group" aria-label="Language"><button type="button" id="lg-en" aria-pressed="true">EN</button><button type="button" id="lg-am" aria-pressed="false" lang="am">አማ</button></div>
   </header>
 
@@ -530,6 +535,7 @@ button{cursor:pointer}
     rpc('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'bible-lineage',version:'1.1.0'},appCapabilities:{}})
       .then(function(){note('ui/notifications/initialized');if(window.ResizeObserver)new ResizeObserver(size).observe(document.body)}).catch(function(){});
   }else{
+    $('toPar').hidden=false;
     var id=new URLSearchParams(location.search).get('id');if(id)loadPerson(id);
   }
 })();

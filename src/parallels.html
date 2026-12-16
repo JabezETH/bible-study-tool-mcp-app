@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gospel parallels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Serif:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f3ec;--paper:#fffdf8;--ink:#1c2230;--ink2:#3a4050;--mute:#6f6b60;--line:#e3dccb;--line2:#cfc6b0;--soft:#efe9dc;
+  --gold:#9a6418;--gold-bg:#f6ead2;--gold-line:#e2c48f;--sage:#2f6b57;--sage-bg:#e4efe9;--sage-line:#a8c8b9;
+  --shadow:0 1px 2px rgba(28,34,48,.06),0 8px 24px -12px rgba(28,34,48,.18);
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'Newsreader',Georgia,'Times New Roman',serif;--greek:'Noto Serif','Newsreader',Georgia,serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#15171c;--paper:#1c1f26;--ink:#ece6d8;--ink2:#cfc8b8;--mute:#9a9484;--line:#2c3039;--line2:#3b404b;--soft:#23262e;
+  --gold:#e0a856;--gold-bg:#3a2d18;--gold-line:#6b4f24;--sage:#7cc0a4;--sage-bg:#1d3029;--sage-line:#2f5446;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.6);color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+.shell{max-width:1240px;margin:0 auto;padding:16px 20px 28px}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:12px;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-size:19px;font-weight:500;white-space:nowrap}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center;flex:none}
+.mark svg{width:17px;height:17px}
+.search{position:relative;flex:1;max-width:440px;margin-left:auto}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--mute);pointer-events:none}
+.search input{width:100%;height:38px;padding:0 14px 0 36px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:14px;transition:border-color .15s,box-shadow .15s}
+.search input:focus{outline:0;border-color:var(--gold-line);box-shadow:0 0 0 3px var(--gold-bg)}
+.navlink{font-size:13px;color:var(--mute);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:var(--paper);white-space:nowrap}
+.navlink:hover{color:var(--ink);border-color:var(--gold-line)}
+.seg{display:inline-flex;gap:2px;padding:3px;background:var(--soft);border:1px solid var(--line);border-radius:999px}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:500;color:var(--mute)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(28,34,48,.12),0 0 0 1px var(--line)}
+
+/* hero */
+.hero{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px 24px 0;box-shadow:var(--shadow)}
+.kick{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:0}
+.hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(32px,4.6vw,48px);line-height:1.04;letter-spacing:-.015em;margin:4px 0 6px;overflow-wrap:anywhere}
+.desc{color:var(--ink2);margin:0;max-width:80ch;font-size:15px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;padding:0;list-style:none}
+.facts li{display:flex;align-items:baseline;gap:6px;color:var(--mute);font-size:13px}
+.facts b{font-family:var(--serif);font-size:22px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:22px;margin-top:16px;border-top:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:12px 0 11px;font-size:14px;font-weight:500;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--gold)}
+.tabs button:hover{color:var(--ink)}
+.tabs .count{display:inline-block;margin-left:6px;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--mute);font-weight:600}
+.banner{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;padding:12px 14px;border-radius:14px;background:var(--gold-bg);border:1px solid var(--gold-line);font-size:14px;color:var(--ink2)}
+.banner b{color:var(--ink)}
+.banner.soft{background:var(--soft);border-color:var(--line)}
+
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-top:18px}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.phead h2{font-family:var(--serif);font-size:22px;font-weight:500;margin:0}
+.hint{color:var(--mute);font-size:13px;margin:0 0 12px;max-width:80ch}
+.busy{opacity:.5;pointer-events:none;transition:opacity .2s}
+
+/* legend + tools */
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:0 0 12px;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:22px;height:14px;border-radius:4px;border:1px solid var(--line)}
+.sw.all{background:var(--paper)}
+.sw.some{background:var(--paper);border-color:var(--line);box-shadow:inset 0 -2px 0 var(--sage-line)}
+.sw.only{background:var(--gold-bg);border-color:var(--gold-line)}
+
+/* side by side */
+.cols{display:grid;gap:12px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.col{min-width:250px;border:1px solid var(--line);border-radius:16px;background:var(--bg);display:flex;flex-direction:column;scroll-snap-align:start}
+.col.focus{border-color:var(--gold-line);box-shadow:0 0 0 3px var(--gold-bg)}
+.chead{padding:12px 14px 10px;border-bottom:1px solid var(--line);background:var(--paper);border-radius:16px 16px 0 0;position:sticky;top:0}
+.chead .g{font-family:var(--serif);font-size:22px;font-weight:500;line-height:1.1;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.chead .g small{font-family:var(--font);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.chead .r{font-size:13px;color:var(--ink2);margin-top:2px}
+.chead .st{display:flex;gap:10px;font-size:12px;color:var(--mute);margin-top:6px;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.bar2{height:5px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:6px}
+.bar2 i{display:block;height:100%;background:linear-gradient(90deg,var(--sage),var(--gold));border-radius:99px}
+.ctext{padding:10px 14px 14px;font-family:var(--serif);font-size:17px;line-height:1.75;color:var(--ink)}
+.greek .ctext{font-family:var(--greek);font-size:17px}
+.vs{margin:0 -6px;padding:2px 6px;border-radius:8px;transition:background .15s}
+.vs sup{font-family:var(--font);font-size:10px;font-weight:600;color:var(--gold);margin-right:3px;vertical-align:super;font-variant-numeric:tabular-nums}
+.vs.hot{background:var(--paper);box-shadow:0 0 0 1px var(--gold-line)}
+.vs.pair{background:var(--paper);box-shadow:0 0 0 1px var(--sage-line)}
+.w{border-radius:4px;padding:0 1px;cursor:pointer}
+.w:hover{text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.hl .w.some{box-shadow:inset 0 -1.5px 0 var(--sage-line)}
+.hl .w.only{background:var(--gold-bg);box-shadow:inset 0 -2px 0 var(--gold-line)}
+.hl .w.fn{color:var(--ink2)}
+.w.sel{outline:2px solid var(--gold);outline-offset:1px}
+.w.same{outline:1.5px dashed var(--sage);outline-offset:1px}
+
+/* word inspector */
+.insp{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:44px;margin:0 0 12px;padding:8px 12px;border:1px dashed var(--line2);border-radius:12px;font-size:13px;color:var(--mute)}
+.insp.on{border-style:solid;border-color:var(--gold-line);background:var(--gold-bg);color:var(--ink2)}
+.insp .gk{font-family:var(--greek);font-size:20px;color:var(--ink)}
+.insp .tl{font-style:italic}
+.insp .tag{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 8px;background:var(--paper);border:1px solid var(--line)}
+
+/* compare */
+.core{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 10px;font-size:13px;line-height:1.35;color:var(--ink2);white-space:nowrap}
+.chip small{color:var(--mute);margin-left:5px;font-size:11px}
+.chip.gk{font-family:var(--greek)}
+.chip.only{background:var(--gold-bg);border-color:var(--gold-line);color:var(--ink)}
+.chip.omit{background:transparent;border-style:dashed;color:var(--mute)}
+.chip.name{background:var(--sage-bg);border-color:var(--sage-line);color:var(--ink)}
+button.chip{cursor:pointer}button.chip:hover{border-color:var(--gold)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.ccard{border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:14px}
+.ccard h3{font-family:var(--serif);font-size:21px;font-weight:500;margin:0 0 2px}
+.ccard .r{font-size:12px;color:var(--mute);margin:0 0 10px}
+.ccard h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600;margin:12px 0 6px}
+.ccard .none{font-size:13px;color:var(--mute)}
+.more{border:0;background:none;color:var(--gold);font-size:12px;font-weight:600;padding:3px 4px}
+.sec h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600;margin:0 0 8px}
+.matrix{border-collapse:separate;border-spacing:4px;font-size:13px;margin-top:4px}
+.matrix th{font-weight:500;color:var(--mute);font-size:12px;padding:2px 6px;text-align:left}
+.matrix td{width:84px;height:40px;border-radius:10px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+.matrix td.x{background:transparent;color:var(--line2);font-weight:400}
+.note{font-size:12px;color:var(--mute);margin:14px 0 0;max-width:80ch}
+
+/* related */
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}
+.rc{border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.rc .k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.rc .t{font-family:var(--serif);font-size:19px;font-weight:500;line-height:1.2}
+.rc .r{font-size:13px;color:var(--ink2)}
+.rc .p{font-size:12px;color:var(--sage)}
+.rc .acts{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--ink2)}
+.btn:hover{border-color:var(--gold-line);color:var(--ink)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn.pri:hover{opacity:.9;color:var(--paper)}
+
+/* empty */
+.empty{text-align:center;padding:56px 20px 64px;background:var(--paper);border:1px solid var(--line);border-radius:20px}
+.empty h1{font-family:var(--serif);font-weight:500;font-size:clamp(30px,4.5vw,44px);margin:0 0 8px}
+.empty p{color:var(--mute);margin:0 auto 18px;max-width:52ch}
+.empty .core{justify-content:center}
+.empty .chip{font-size:14px;padding:6px 14px}
+.err{color:var(--gold);font-size:14px;margin:10px 0 0}
+.foot{margin-top:16px;color:var(--mute);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.foot b{color:var(--sage)}
+
+@media (max-width:860px){
+  .shell{padding:12px 12px 22px}
+  .brand span{display:none}
+  .hero{padding:18px 16px 0}
+  .panel{padding:14px}
+  .cols{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:84%;margin:0 -14px;padding:0 14px 4px}
+  .ctext{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="bar">
+    <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="#f6f3ec" stroke-width="1.7" stroke-linecap="round"><path d="M4 4v12M8 4v12M12 4v12M16 4v12"/></svg></div><span>Gospel parallels</span></div>
+    <form class="search" id="form" role="search">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
+      <input id="q" type="search" placeholder="A gospel passage, for example Luke 9:10-17" autocomplete="off" aria-label="Gospel passage">
+    </form>
+    <a class="navlink" id="tolineage" href="./" hidden>Lineage</a>
+  </header>
+
+  <section class="empty" id="empty">
+    <h1>See one story in every gospel</h1>
+    <p>Type a passage from Matthew, Mark, Luke or John. The parallel accounts open side by side, with what each gospel shares, adds and leaves out.</p>
+    <div class="core" id="suggest"></div>
+    <p class="err" id="err" hidden></p>
+  </section>
+
+  <div id="app" hidden>
+    <section class="hero">
+      <p class="kick" id="kick"></p>
+      <h1 id="h1"></h1>
+      <p class="desc" id="desc"></p>
+      <ul class="facts" id="facts"></ul>
+      <div id="banner"></div>
+      <div class="tabs" role="tablist" aria-label="Views">
+        <button role="tab" id="tab-side" aria-selected="true">Side by side</button>
+        <button role="tab" id="tab-cmp" aria-selected="false">Compare</button>
+        <button role="tab" id="tab-rel" aria-selected="false">Related<span class="count" id="c-rel"></span></button>
+      </div>
+    </section>
+
+    <section class="panel" id="view-side" role="tabpanel">
+      <div class="phead"><h2>The accounts</h2>
+        <div class="tools">
+          <div class="seg" role="group" aria-label="Text"><button type="button" data-tx="en" aria-pressed="true">English gloss</button><button type="button" data-tx="gk" aria-pressed="false">Greek</button></div>
+          <div class="seg" role="group" aria-label="Highlights"><button type="button" data-hl="1" aria-pressed="true">Highlights</button><button type="button" data-hl="0" aria-pressed="false">Plain</button></div>
+        </div>
+      </div>
+      <ul class="legend" id="legend">
+        <li><span class="sw all"></span>In every account</li>
+        <li><span class="sw some"></span>In some of the others</li>
+        <li><span class="sw only"></span>Only in this gospel</li>
+      </ul>
+      <div class="insp" id="insp" aria-live="polite">Select a word to see the Greek, and which gospels use it. Select a verse number to light up the matching verses.</div>
+      <div class="cols hl" id="cols"></div>
+    </section>
+
+    <section class="panel" id="view-cmp" role="tabpanel" hidden>
+      <div class="phead"><h2>Compare and contrast</h2></div>
+      <div id="cmp"></div>
+    </section>
+
+    <section class="panel" id="view-rel" role="tabpanel" hidden>
+      <div class="phead"><h2>Related passages</h2></div>
+      <p class="hint">Other events in this passage, the broader part of the ministry it belongs to, and gospel stories about the same people.</p>
+      <div id="rel"></div>
+    </section>
+  </div>
+
+  <footer class="foot"><span><b>●</b> Data from the STEP Bible database: Greek text with word-for-word English gloss</span><span>Words are compared by Greek lemma, so synonyms count as different words.</span></footer>
+</div>
+<script>
+(function(){
+  var MODE='__MODE__';
+  var $=function(i){return document.getElementById(i)};
+  var P=null,tabNow='side',text='en',hl=true,selW=null,selV=null,busy=false;
+  var NAMES={Matt:'Matthew',Mark:'Mark',Luke:'Luke',John:'John'};
+  var EXAMPLES=[['Feeding of the 5,000','Luke 9:10-17'],['Martha and Mary','Luke 10:38-42'],['Jesus’ baptism','Mark 1:9-11'],['Anointing at Bethany','Mark 14:3-9'],['Triumphal entry','John 12:12-19'],['Calming the storm','Mark 4:35-41']];
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+  /* ---------- data bridge: MCP host or plain HTTP ---------- */
+  var pend={},nid=1;
+  function rpc(method,params){return new Promise(function(res,rej){var id=nid++;pend[id]={res:res,rej:rej};window.parent.postMessage({jsonrpc:'2.0',id:id,method:method,params:params},'*');setTimeout(function(){if(pend[id]){delete pend[id];rej(new Error('timeout'))}},25000)})}
+  function note(method,params){window.parent.postMessage({jsonrpc:'2.0',method:method,params:params||{}},'*')}
+  window.addEventListener('message',function(ev){
+    var m=ev.data;if(!m||m.jsonrpc!=='2.0')return;
+    if(m.id!=null&&!m.method&&pend[m.id]){var p=pend[m.id];delete pend[m.id];m.error?p.rej(new Error(m.error.message||'error')):p.res(m.result);return}
+    if(m.method==='ui/notifications/tool-result'){var sc=m.params&&m.params.structuredContent;if(sc&&sc.parallels)render(sc.parallels);else if(m.params&&m.params.isError)showErr(((m.params.content||[])[0]||{}).text)}
+    if(m.method==='ui/resource-teardown'&&m.id!=null)window.parent.postMessage({jsonrpc:'2.0',id:m.id,result:{}},'*');
+  });
+  var BASE=location.pathname.replace(/parallels\/?$/,'');
+  function lookup(ref,withRefs){
+    if(MODE==='mcp')return rpc('tools/call',{name:'show_parallels',arguments:withRefs?{passage:ref,compare_with:withRefs}:{passage:ref}}).then(function(r){if(r&&r.isError)throw new Error(((r.content||[])[0]||{}).text||'Lookup failed');return r.structuredContent.parallels});
+    return fetch(BASE+'api/parallels?ref='+encodeURIComponent(ref)+(withRefs?'&with='+encodeURIComponent(withRefs):'')).then(function(r){return r.json().then(function(j){if(!r.ok||j.error)throw new Error(j.error||'Lookup failed');return j.parallels})});
+  }
+  function load(ref,withRefs){
+    if(!ref||busy)return;busy=true;$('app').classList.add('busy');$('err').hidden=true;
+    lookup(ref,withRefs).then(function(p){busy=false;$('app').classList.remove('busy');render(p);
+      if(MODE!=='mcp'){var u=new URL(location.href);u.searchParams.set('ref',ref);if(withRefs)u.searchParams.set('with',withRefs);else u.searchParams.delete('with');history.replaceState(null,'',u)}
+      window.scrollTo({top:0,behavior:'smooth'})
+    }).catch(function(e){busy=false;$('app').classList.remove('busy');showErr(e.message)});
+  }
+  function showErr(msg){
+    if(P){var b=$('banner');b.innerHTML='<div class="banner">'+esc(msg||'Lookup failed.')+'</div>';return}
+    $('err').textContent=msg||'Lookup failed.';$('err').hidden=false;
+  }
+
+  /* ---------- render ---------- */
+  function render(p){
+    P=p;selW=null;selV=null;
+    $('empty').hidden=true;$('app').hidden=false;$('q').value=p.passage;
+    var n=p.accounts.length,multi=n>1;
+    var kick=p.match==='verse'?'Parallel accounts · verse-level match':p.match==='section'?'Parallel accounts · broad section, a rough match':p.match==='manual'?'Your comparison':'Only in '+NAMES[p.focus];
+    $('kick').textContent=kick;
+    $('h1').textContent=p.title||(p.match==='manual'?'Comparing passages':p.passage);
+    $('desc').textContent=p.accounts.map(function(a){return a.label}).join('  ·  ');
+    var date=p.event&&p.event.date&&/^\d{1,4}/.exec(p.event.date);
+    var facts=[[n,n===1?'account':'accounts']];
+    if(multi)facts.push([p.core.length,'words in every account']);
+    facts.push([p.accounts.reduce(function(s,a){return s+a.stats.verses},0),'verses']);
+    if(date)facts.push(['AD '+(+date[0]),'about']);
+    $('facts').innerHTML=facts.map(function(f){return f[1]==='about'?'<li>about <b>'+esc(f[0])+'</b></li>':'<li><b>'+esc(f[0])+'</b>'+esc(f[1])+'</li>'}).join('');
+    var b='';
+    if(p.unique)b='<div class="banner"><span>✦</span><span><b>Only '+NAMES[p.unique]+' tells this story.</b> No other gospel has a parallel account in the database.'+(p.related.length?' See <b>Related</b> for other stories about the same people, and compare with them.':'')+'</span></div>';
+    else if(p.match==='section')b='<div class="banner soft"><span>ℹ</span><span>No verse-level parallel was found, so these are the matching parts of a broader section of the ministry. The edges may include extra verses.</span></div>';
+    $('banner').innerHTML=b;
+    var rc=p.related.length+p.others.length+(p.section?1:0);
+    $('c-rel').textContent=rc||'';$('tab-rel').hidden=!rc;$('tab-cmp').hidden=!multi;
+    $('legend').hidden=!multi;$('view-side').querySelector('[aria-label="Highlights"]').hidden=!multi;
+    if(!multi&&tabNow==='cmp')tabNow='side';if(!rc&&tabNow==='rel')tabNow='side';
+    sideBySide();compareView();related();tab(tabNow);size();
+  }
+  function wordText(w){return text==='gk'?w.g:w.en}
+  function sideBySide(){
+    var p=P,n=p.accounts.length,c=$('cols');
+    c.style.gridTemplateColumns=n===1?'minmax(0,760px)':'repeat('+n+',minmax(250px,1fr))';
+    c.classList.toggle('greek',text==='gk');c.classList.toggle('hl',hl&&n>1);
+    c.innerHTML=p.accounts.map(function(a,ai){
+      var st=a.stats,head='<div class="chead"><div class="g">'+esc(a.name)+(a.focus?'<small>your passage</small>':'')+'</div><div class="r">'+esc(a.label)+'</div><div class="st"><span>'+st.verses+' verses</span><span>'+st.words+' words</span>'+(st.shared!=null?'<span>'+st.shared+'% shared</span>':'')+'</div>'+(st.shared!=null?'<div class="bar2"><i style="width:'+st.shared+'%"></i></div>':'')+'</div>';
+      var body=a.verses.map(function(v,vi){
+        return '<span class="vs" data-a="'+ai+'" data-v="'+vi+'" id="v-'+a.book+'-'+v.c+'-'+v.v+'"><sup role="button" tabindex="0" aria-label="Verse '+v.c+':'+v.v+'">'+(vi===0||v.v===1?v.c+':':'')+v.v+'</sup>'+v.words.map(function(w,wi){return '<span class="w '+w.st+'" data-w="'+wi+'">'+esc(wordText(w))+'</span>'}).join(' ')+'</span> ';
+      }).join('');
+      return '<div class="col'+(a.focus&&n>1?' focus':'')+'"'+(text==='gk'?' lang="grc"':'')+'>'+head+'<div class="ctext">'+body+'</div></div>';
+    }).join('');
+  }
+  $('cols').addEventListener('click',function(e){
+    var w=e.target.closest('.w'),sup=e.target.closest('sup'),vs=e.target.closest('.vs');if(!vs)return;
+    var a=P.accounts[+vs.dataset.a],v=a.verses[+vs.dataset.v];
+    if(sup){pickVerse(vs,a,v);return}
+    if(w)pickWord(w,a,v,v.words[+w.dataset.w]);
+  });
+  $('cols').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.tagName==='SUP'){e.preventDefault();e.target.click()}});
+  function clearMarks(){document.querySelectorAll('.vs.hot,.vs.pair,.w.sel,.w.same').forEach(function(x){x.classList.remove('hot','pair','sel','same')})}
+  function pickVerse(el,a,v){
+    clearMarks();if(selV===el){selV=null;return}selV=el;el.classList.add('hot');
+    var m=v.match||{},list=[];
+    for(var b in m){var t=$('v-'+b+'-'+m[b].replace(':','-'));if(t){t.classList.add('pair');list.push(NAMES[b]+' '+m[b])}}
+    var i=$('insp');i.className='insp on';
+    i.innerHTML='<span class="tag">'+esc(a.name+' '+v.c+':'+v.v)+'</span>'+(list.length?'<span>Closest verses: '+esc(list.join(', '))+'</span>':'<span>No close match in the other accounts</span>');
+  }
+  function pickWord(el,a,v,w){
+    clearMarks();selV=null;el.classList.add('sel');
+    var others=[];
+    if(w.lem){document.querySelectorAll('.vs').forEach(function(vs){var A=P.accounts[+vs.dataset.a],V=A.verses[+vs.dataset.v];V.words.forEach(function(x,xi){if(x.lem===w.lem&&x!==w){var s=vs.querySelector('[data-w="'+xi+'"]');if(s)s.classList.add('same');if(A!==a&&others.indexOf(A.name)<0)others.push(A.name)}})})}
+    var stt={all:'In every account',some:'Also in '+(w.with||[]).map(function(b){return NAMES[b]}).join(', '),only:'Only in '+a.name,fn:'Common word, not compared',one:''}[w.st]||'';
+    var L=(P.lexicon||{})[w.lem]||{};
+    var i=$('insp');i.className='insp on';
+    i.innerHTML='<span class="gk" lang="grc">'+esc(w.g)+'</span><span class="tl">'+esc(w.tr)+'</span><span>“'+esc(w.en)+'”</span>'+(L.hd?'<span>from <span lang="grc">'+esc(L.hd)+'</span>'+(L.lex?' = '+esc(L.lex):'')+'</span>':'')+(w.lem?'<span class="tag">'+esc(w.lem)+'</span>':'')+(stt?'<span class="tag">'+esc(stt)+'</span>':'');
+  }
+  function chips(list,cls,max,fmt){
+    if(!list.length)return '<span class="none">None</span>';
+    var id='m'+Math.random().toString(36).slice(2,7);
+    return list.map(function(x,i){return '<span class="chip '+cls+'"'+(i>=max?' data-more="'+id+'" hidden':'')+' title="'+esc((x.hd||'')+(x.books?' · in '+x.books.map(function(b){return NAMES[b]}).join(', '):''))+'">'+fmt(x)+'</span>'}).join(' ')+(list.length>max?' <button type="button" class="more" data-open="'+id+'">+'+(list.length-max)+' more</button>':'');
+  }
+  function compareView(){
+    var p=P;if(p.accounts.length<2){$('cmp').innerHTML='';return}
+    var h='<div class="sec"><h3>In every account</h3><div class="core">'+chips(p.core,'',40,function(x){return esc(x.gl)+'<small lang="grc">'+esc(x.hd)+'</small>'})+'</div></div>';
+    h+='<div class="cgrid">'+p.accounts.map(function(a){
+      return '<div class="ccard"><h3>'+esc(a.name)+'</h3><p class="r">'+esc(a.label)+' · '+a.stats.verses+' verses · '+a.stats.shared+'% shared</p>'+
+        '<h4>Only in '+esc(a.name)+'</h4><div class="core">'+chips(a.only,'only',14,function(x){return esc(x.gl)+'<small>'+esc(x.ref.replace(/^\w+ /,''))+'</small>'})+'</div>'+
+        '<h4>Leaves out</h4><div class="core">'+chips(a.omits,'omit',12,function(x){return esc(x.gl)})+'</div>'+
+        (a.names.length?'<h4>Names and places</h4><div class="core">'+chips(a.names,'name',20,function(x){return esc(x.name)})+'</div>':'')+'</div>';
+    }).join('')+'</div>';
+    var bs=p.accounts.map(function(a){return a.book}),pct={};p.pairs.forEach(function(x){pct[x.a+x.b]=pct[x.b+x.a]=x.pct});
+    h+='<div class="sec" style="margin-top:18px"><h3>How much the wording overlaps</h3><table class="matrix"><tr><th></th>'+bs.map(function(b){return '<th>'+NAMES[b]+'</th>'}).join('')+'</tr>'+bs.map(function(r){return '<tr><th>'+NAMES[r]+'</th>'+bs.map(function(c){if(r===c)return '<td class="x">—</td>';var v=pct[r+c];return '<td style="background:color-mix(in srgb,var(--sage) '+Math.round(v*0.9)+'%,var(--paper))">'+v+'%</td>'}).join('')+'</tr>'}).join('')+'</table>';
+    h+='<p class="note">Share of distinct content words (nouns, verbs, adjectives, adverbs) that two accounts have in common. Words are matched by Greek lemma, so a synonym, such as ἰχθύς and ὀψάριον for “fish”, counts as a difference. “Leaves out” lists words that most of the other accounts share but this one lacks.</p></div>';
+    $('cmp').innerHTML=h;
+  }
+  $('cmp').addEventListener('click',function(e){var b=e.target.closest('[data-open]');if(!b)return;document.querySelectorAll('[data-more="'+b.dataset.open+'"]').forEach(function(x){x.hidden=false});b.remove();size()});
+  function card(kind,e,extra){
+    var first=e.refs[0];
+    return '<div class="rc"><span class="k">'+esc(kind)+'</span><span class="t">'+esc(e.title)+'</span><span class="r">'+esc(e.refs.join('; '))+'</span>'+(extra||'')+
+      '<div class="acts"><button type="button" class="btn pri" data-cmp="'+esc(e.refs.filter(function(r){return r.split(' ')[0]!==P.focus||P.unique}).join('; ')||first)+'">Compare with '+esc(P.passage)+'</button><button type="button" class="btn" data-open-ref="'+esc(first)+'">Open</button></div></div>';
+  }
+  function related(){
+    var p=P,h='';
+    if(p.related.length)h+='<div class="sec"><h3>About the same people</h3><div class="rel">'+p.related.map(function(r){return card(r.books.map(function(b){return NAMES[b]}).join(', '),r,'<span class="p">'+esc(r.people)+'</span>')}).join('')+'</div></div>';
+    if(p.others.length)h+='<div class="sec" style="margin-top:16px"><h3>Other events in this passage</h3><div class="rel">'+p.others.map(function(r){return card('Parallel event',r)}).join('')+'</div></div>';
+    if(p.section)h+='<div class="sec" style="margin-top:16px"><h3>Part of the ministry</h3><div class="rel"><div class="rc"><span class="k">Broad section</span><span class="t">'+esc(p.section.title)+'</span><span class="r">'+esc(p.section.refs.join('; '))+'</span>'+(p.section.books.length>1?'':'<span class="p">This whole section is only in '+esc(NAMES[p.section.books[0]])+'.</span>')+'</div></div></div>';
+    $('rel').innerHTML=h;
+  }
+  $('rel').addEventListener('click',function(e){
+    var c=e.target.closest('[data-cmp]'),o=e.target.closest('[data-open-ref]');
+    if(c){tabNow='side';load(P.passage,c.dataset.cmp)}else if(o){tabNow='side';load(o.dataset.openRef)}
+  });
+  function tab(k){
+    tabNow=k;
+    [['side','view-side'],['cmp','view-cmp'],['rel','view-rel']].forEach(function(t){$('tab-'+t[0]).setAttribute('aria-selected',t[0]===k);$(t[1]).hidden=t[0]!==k});
+    size();
+  }
+  $('tab-side').addEventListener('click',function(){tab('side')});$('tab-cmp').addEventListener('click',function(){tab('cmp')});$('tab-rel').addEventListener('click',function(){tab('rel')});
+  document.querySelectorAll('[data-tx]').forEach(function(b){b.addEventListener('click',function(){text=b.dataset.tx;document.querySelectorAll('[data-tx]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});if(P)sideBySide();size()})});
+  document.querySelectorAll('[data-hl]').forEach(function(b){b.addEventListener('click',function(){hl=b.dataset.hl==='1';document.querySelectorAll('[data-hl]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});$('cols').classList.toggle('hl',hl&&P&&P.accounts.length>1)})});
+  $('form').addEventListener('submit',function(e){e.preventDefault();var v=$('q').value.trim();if(v){tabNow='side';load(v)}});
+  $('suggest').innerHTML=EXAMPLES.map(function(x){return '<button type="button" class="chip" data-ex="'+esc(x[1])+'">'+esc(x[0])+'<small>'+esc(x[1])+'</small></button>'}).join(' ');
+  $('suggest').addEventListener('click',function(e){var b=e.target.closest('[data-ex]');if(b)load(b.dataset.ex)});
+
+  /* ---------- host sizing and start ---------- */
+  var sz;function size(){if(MODE!=='mcp')return;clearTimeout(sz);sz=setTimeout(function(){note('ui/notifications/size-changed',{width:Math.ceil(document.documentElement.scrollWidth),height:Math.ceil(document.documentElement.scrollHeight)})},60)}
+  if(MODE==='mcp'){
+    rpc('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'gospel-parallels',version:'1.0.0'},appCapabilities:{}})
+      .then(function(){note('ui/notifications/initialized');if(window.ResizeObserver)new ResizeObserver(size).observe(document.body)}).catch(function(){});
+  }else{
+    $('tolineage').hidden=false;$('tolineage').href=BASE||'./';
+    var sp=new URLSearchParams(location.search),ref=sp.get('ref');if(ref)load(ref,sp.get('with'));
+  }
+})();
+</script>
+</body>
+</html>
