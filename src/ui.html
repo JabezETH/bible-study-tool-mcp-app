@@ -199,7 +199,7 @@ main{position:relative;border-radius:30px;border:4px solid var(--ink);background
     $('kicker').textContent=(P.sex==='female'?'Daughter line of ':'Father line of ')+P.name;
     $('h1').textContent=P.name;$('t-line').textContent=P.name+'’s lineage';$('t-fam').textContent=P.name+'’s family';
     var T=$('tiles');T.innerHTML='';
-    var shortDesc=(P.description||'').replace(/\s*\(.*?\)\s*/g,' ').trim();
+    var shortDesc=(P.description||'').replace(/\s*\(.*?\)/g,'').replace(/\s+,/g,',').trim();
     [['Generations',S.generations,'ok'],['Branches',S.branches,'a'],['Tribe',P.tribe||'Not recorded','sm'],['Role',shortDesc||'Not recorded','sm'],
      ['Spouses',S.spouses,'ok'],['Children',S.children,'a'],['Brothers',S.brothers,'ok'],['Sisters',S.sisters,'a']].forEach(function(t){
       var d=el('div','tile',null,T),k=el('div','k',null,d);
