@@ -208,7 +208,7 @@ button{cursor:pointer}
       <kbd>/</kbd>
       <div class="results" id="results" role="listbox" hidden></div>
     </div>
-    <a id="toPar" class="topar" href="parallels" hidden>Gospel parallels</a>
+    <a id="toPar" class="topar" href="parallels" hidden>Gospel parallels</a><a id="toWord" class="topar" href="word" hidden>Word study</a>
     <div class="seg" role="group" aria-label="Language"><button type="button" id="lg-en" aria-pressed="true">EN</button><button type="button" id="lg-am" aria-pressed="false" lang="am">አማ</button></div>
   </header>
 
@@ -606,7 +606,7 @@ button{cursor:pointer}
     rpc('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'bible-lineage',version:'1.1.0'},appCapabilities:{}})
       .then(function(){note('ui/notifications/initialized');if(window.ResizeObserver)new ResizeObserver(size).observe(document.body)}).catch(function(){});
   }else{
-    $('toPar').hidden=false;
+    $('toPar').hidden=false;$('toWord').hidden=false;
     var id=new URLSearchParams(location.search).get('id');if(id)loadPerson(id);
   }
 })();

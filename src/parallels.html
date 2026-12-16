@@ -187,7 +187,7 @@ button.chip{cursor:pointer}button.chip:hover{border-color:var(--gold)}
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
       <input id="q" type="search" placeholder="A gospel passage, for example Luke 9:10-17" autocomplete="off" aria-label="Gospel passage">
     </form>
-    <a class="navlink" id="tolineage" href="./" hidden>Lineage</a>
+    <a class="navlink" id="tolineage" href="./" hidden>Lineage</a><a class="navlink" id="toword" href="word" hidden>Word study</a>
   </header>
 
   <section class="empty" id="empty">
@@ -442,7 +442,7 @@ button.chip{cursor:pointer}button.chip:hover{border-color:var(--gold)}
     rpc('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'gospel-parallels',version:'1.0.0'},appCapabilities:{}})
       .then(function(){note('ui/notifications/initialized');if(window.ResizeObserver)new ResizeObserver(size).observe(document.body)}).catch(function(){});
   }else{
-    $('tolineage').hidden=false;$('tolineage').href=BASE||'./';
+    $('tolineage').hidden=false;$('tolineage').href=BASE||'./';$('toword').hidden=false;$('toword').href=(BASE||'./')+'word';
     var sp=new URLSearchParams(location.search),ref=sp.get('ref');if(ref)load(ref,sp.get('with'));
   }
 })();
