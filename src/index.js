@@ -10,10 +10,13 @@ import AM_NAMES from './data/amharic-names.json';
 import AM_BOOKS from './data/amharic-books.json';
 import AM_BY_EN from './data/amharic-by-english.json';
 import { BOOKS } from './graph.js';
+import readerHtml from './reader.html';
+import { readPassage, summarize as summarizeReading } from './reader.js';
 
 const RES_URI = 'ui://bible-lineage/person.html';
 const PAR_URI = 'ui://bible-lineage/parallels.html';
 const WORD_URI = 'ui://bible-lineage/word-study.html';
+const READ_URI = 'ui://bible-lineage/reader.html';
 const MIME = 'text/html;profile=mcp-app';
 const PROTOCOL = '2025-06-18';
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, mcp-session-id, mcp-protocol-version, authorization', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
@@ -133,6 +136,23 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { book: { type: 'string' }, chapter: { type: 'integer' }, verse: { type: 'integer' }, strong: { type: 'string' } }, required: ['book', 'chapter', 'verse'] },
     annotations: { readOnlyHint: true },
     _meta: { ui: { resourceUri: WORD_URI, visibility: ['app'] } }
+  },
+  {
+    name: 'show_reader',
+    description: 'Open a passage in the study reader, made for phones: big text with every word in its own box. The reader taps a word to tag it (repeated, person, place, action, contrast, time, connector, key word) and builds a grammar diagram of any verse, which can be suggested from the Greek or Hebrew. Tags and diagrams stay on the reader\'s device. Translations: WEB (default), KJV, AMH1962 (Amharic, New Testament).',
+    inputSchema: { type: 'object', properties: {
+      passage: { type: 'string', description: 'A reference, e.g. "Luke 10:38-42" or "Psalm 23"' },
+      translation: { type: 'string', enum: ['WEB', 'KJV', 'AMH1962'], description: 'Optional. Default WEB.' }
+    }, required: ['passage'] },
+    annotations: { readOnlyHint: true },
+    _meta: { ui: { resourceUri: READ_URI, visibility: ['model', 'app'] } }
+  },
+  {
+    name: 'read_passage',
+    description: 'A passage with its Greek or Hebrew words, for the study reader.',
+    inputSchema: { type: 'object', properties: { passage: { type: 'string' }, translation: { type: 'string' } }, required: ['passage'] },
+    annotations: { readOnlyHint: true },
+    _meta: { ui: { resourceUri: READ_URI, visibility: ['app'] } }
   }
 ];
 
@@ -157,6 +177,12 @@ async function callTool(env, name, a = {}) {
       if (name === 'word_verse') { const v = await readVerse(db(env), String(a.book || ''), a.chapter, a.verse, a.strong); return { content: [{ type: 'text', text: v.ref + ': ' + v.words.map(w => w.t).join(' ') }], structuredContent: { verse: v } }; }
       const w = await studyWord(db(env), a);
       return { content: [{ type: 'text', text: summarizeWord(w) }], structuredContent: { study: w } };
+    } catch (e) { return { isError: true, content: [{ type: 'text', text: e.message || String(e) }] }; }
+  }
+  if (name === 'show_reader' || name === 'read_passage') {
+    try {
+      const p = await readPassage(db(env), String(a.passage || ''), a.translation || 'WEB');
+      return { content: [{ type: 'text', text: summarizeReading(p) }], structuredContent: { passage: p } };
     } catch (e) { return { isError: true, content: [{ type: 'text', text: e.message || String(e) }] }; }
   }
   const g = await graph(env);
@@ -198,12 +224,12 @@ async function rpc(env, m) {
     case 'tools/call':
       try { return ok(await callTool(env, m.params?.name, m.params?.arguments)); }
       catch (e) { return ok({ isError: true, content: [{ type: 'text', text: 'Lookup failed: ' + (e.message || e) }] }); }
-    case 'resources/list': return ok({ resources: [{ uri: RES_URI, name: 'Bible lineage view', mimeType: MIME }, { uri: PAR_URI, name: 'Gospel parallels view', mimeType: MIME }, { uri: WORD_URI, name: 'Word study view', mimeType: MIME }] });
+    case 'resources/list': return ok({ resources: [{ uri: RES_URI, name: 'Bible lineage view', mimeType: MIME }, { uri: PAR_URI, name: 'Gospel parallels view', mimeType: MIME }, { uri: WORD_URI, name: 'Word study view', mimeType: MIME }, { uri: READ_URI, name: 'Study reader view', mimeType: MIME }] });
     case 'resources/templates/list': return ok({ resourceTemplates: [] });
     case 'prompts/list': return ok({ prompts: [] });
     case 'resources/read':
-      if (![RES_URI, PAR_URI, WORD_URI].includes(m.params?.uri)) return bad(-32002, 'Unknown resource');
-      return ok({ contents: [{ uri: m.params.uri, mimeType: MIME, text: ({ [RES_URI]: uiHtml, [PAR_URI]: parHtml, [WORD_URI]: wordHtml })[m.params.uri].replace('__MODE__', 'mcp'), _meta: { ui: { prefersBorder: false, csp: { resourceDomains: ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'] } } } }] });
+      if (![RES_URI, PAR_URI, WORD_URI, READ_URI].includes(m.params?.uri)) return bad(-32002, 'Unknown resource');
+      return ok({ contents: [{ uri: m.params.uri, mimeType: MIME, text: ({ [RES_URI]: uiHtml, [PAR_URI]: parHtml, [WORD_URI]: wordHtml, [READ_URI]: readerHtml })[m.params.uri].replace('__MODE__', 'mcp'), _meta: { ui: { prefersBorder: false, csp: { resourceDomains: ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'] } } } }] });
     default: return bad(-32601, 'Method not found: ' + m.method);
   }
 }
@@ -238,6 +264,10 @@ export default {
         try { return json({ parallels: await findParallels(db(env), url.searchParams.get('ref'), url.searchParams.get('with')) }); }
         catch (e) { return json({ error: String(e.message || e) }, /reference|read|too long/.test(e.message) ? 400 : 500); }
       }
+      if (url.pathname === '/api/read') {
+        try { return json({ passage: await readPassage(db(env), url.searchParams.get('ref') || '', url.searchParams.get('tr') || 'WEB') }); }
+        catch (e) { return json({ error: String(e.message || e) }, /^(Could not|No |That|The Amharic)/.test(e.message || '') ? 400 : 500); }
+      }
       if (url.pathname === '/api/word') {
         const p = url.searchParams;
         try {
@@ -247,6 +277,7 @@ export default {
       }
     } catch (e) { return json({ error: String(e.message || e) }, 500) }
     if (url.pathname === '/word' || url.pathname === '/word/') return page('web', wordHtml);
+    if (url.pathname === '/read' || url.pathname === '/read/') return page('web', readerHtml);
     if (url.pathname === '/parallels' || url.pathname === '/parallels/') return page('web', parHtml);
     return page('web');
   }
