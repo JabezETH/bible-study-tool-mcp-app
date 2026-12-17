@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#181818">
+<title>Study reader</title>
+<style>
+:root{
+  --bg:#1e1e1e;--bar:#181818;--panel:#252526;--panel2:#2d2d30;--chip:#2b2b2b;--line:#383838;--line2:#444;--ink:#e6e6e6;--ink2:#cccccc;--mute:#999;
+  --blue:#3794ff;--blue-bg:#264f78;--primary:#0e639c;--status:#007acc;--code:#9cdcfe;
+  --fs:22px;--font:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --ethiopic:'Noto Sans Ethiopic','Abyssinica SIL',Nyala,var(--font);--greek:'Noto Serif','Gentium Plus',Georgia,serif;--hebrew:'SBL Hebrew','Noto Serif Hebrew','Times New Roman',serif;
+  color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink2);font:14px/1.4 var(--font)}
+body.am{font-family:var(--ethiopic)}
+button,input,select{font:inherit;color:inherit}
+button{background:#303030;border:1px solid var(--line2);border-radius:4px;padding:8px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px}
+button:active{background:#414141}
+button.active{background:var(--blue-bg);border-color:var(--blue);color:#fff}
+button.primary{background:var(--primary);border-color:#1177bb;color:#fff}
+button:disabled{opacity:.45}
+input,select{background:#303030;border:1px solid #555;border-radius:4px;padding:8px;min-width:0;min-height:38px}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+
+/* frame */
+.app{min-height:100dvh;display:flex;flex-direction:column}
+header{background:var(--bar);border-bottom:1px solid var(--line)}
+.top{height:46px;display:flex;align-items:center;gap:10px;padding:0 12px;padding-top:env(safe-area-inset-top)}
+.top b{color:#fff;font-weight:600;font-size:15px}
+.top .ref{margin-left:auto;color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lang{display:flex;gap:3px;flex:none}
+.lang button{padding:4px 8px;min-height:30px;font-size:12px}
+form.pick{display:flex;gap:6px;padding:0 10px 10px}
+form.pick input{flex:1}
+form.pick select{width:86px}
+main{flex:1;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.toolbar{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px;overflow-x:auto;scrollbar-width:none}
+.toolbar::-webkit-scrollbar{display:none}
+.toolbar>span{color:var(--mute);flex:none;letter-spacing:.6px;font-size:11px}
+.toolbar button{flex:none;padding:6px 10px;min-height:32px;font-size:13px}
+.toolbar .sp{flex:1}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex-direction:column;gap:2px;border:0;border-radius:0;background:none;color:#8a8a8a;font-size:11px;padding:8px 0 7px;min-height:56px;border-top:2px solid transparent}
+nav.tabs button.active{color:#fff;border-top-color:var(--blue);background:none}
+nav.tabs svg{width:22px;height:22px}
+.status{background:var(--status);color:#fff;font-size:11px;padding:4px 12px;display:flex;justify-content:space-between;gap:10px}
+.empty{padding:36px 22px;color:var(--mute);text-align:center}
+.empty h2{color:var(--ink);font-weight:500;font-size:18px;margin:0 0 6px}
+.examples{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.err{margin:12px;padding:10px 12px;border:1px solid #a1260d;background:#5a1d1d;color:#f3c1c1;border-radius:4px}
+body.busy main{opacity:.5;pointer-events:none}
+
+/* reading */
+.text{padding:14px 10px 24px}
+.verse{display:flex;gap:6px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #2a2a2a}
+.vl{flex:none;width:30px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.vn{text-align:right;color:#858585;font:12px/1 ui-monospace,Consolas,monospace;padding-top:calc(var(--fs) * .55)}
+.words{flex:1;display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.w{display:inline-block;position:relative;background:var(--chip);border:1px solid var(--line2);border-radius:7px;padding:5px 10px 7px;font-size:var(--fs);line-height:1.2;color:var(--ink);min-height:0;overflow:hidden;font-family:inherit}
+body.am .w{font-family:var(--ethiopic)}
+.w .p{color:#8a8a8a}
+.w.sel{outline:2px solid var(--blue);outline-offset:1px}
+.w.dim{opacity:.35}
+.w i{position:absolute;left:0;right:0;bottom:0;height:4px;display:flex}
+.w i b{flex:1}
+.vd{padding:4px 0;min-height:0;background:none;border:0;color:#6f6f6f}
+.vd svg{width:20px;height:20px}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--panel);border-top:1px solid var(--line2);border-radius:14px 14px 0 0;padding:8px 14px calc(14px + env(safe-area-inset-bottom));max-height:82dvh;overflow:auto;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+.grab{width:40px;height:4px;border-radius:2px;background:#555;margin:0 auto 10px}
+.sh-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.sh-head .big{font-size:26px;color:#fff;line-height:1.15}
+.sh-head small{display:block;color:var(--mute);font-size:12px;margin-top:3px}
+.sh-head .x{margin-left:auto;background:none;border:0;font-size:22px;color:var(--mute);padding:2px 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid button{justify-content:flex-start;min-height:48px;font-size:15px;padding:10px 12px;background:#2f2f2f}
+.grid button.on{background:#1f3b57;border-color:var(--blue);color:#fff}
+.grid button.on::after{content:'✓';margin-left:auto;color:var(--blue)}
+.grid .dot{width:14px;height:14px}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.row button{flex:1;justify-content:center;min-height:44px}
+.hint{color:var(--mute);font-size:12px;margin:10px 0 0}
+.orig-line{margin-top:10px;padding:10px 12px;background:#1f1f1f;border:1px solid var(--line);border-radius:6px;font-size:13px;color:var(--mute)}
+.orig-line .o{font-size:18px;color:var(--code)}
+
+/* marks */
+.marks{padding:10px}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:6px;margin-bottom:10px;overflow:hidden}
+.group h3{margin:0;font-size:12px;letter-spacing:.6px;font-weight:600;color:#ddd;display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--panel2);text-transform:uppercase}
+.group h3 small{margin-left:auto;color:var(--mute);font-weight:400}
+.mk{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid #333;border-radius:0;background:none;text-align:left;padding:10px 12px;font-size:16px;color:var(--ink)}
+.mk small{margin-left:auto;color:var(--mute);font-size:12px}
+
+/* diagram */
+.dg-src{padding:10px 12px;background:#292929;color:var(--code);font-size:15px;border-bottom:1px solid var(--line)}
+.dg-src .o{font-size:17px}
+.tray{padding:10px;border-bottom:1px solid var(--line)}
+.tray h4,.dg h4{margin:0 0 8px;font-size:11px;letter-spacing:.8px;font-weight:500;color:#aaa}
+.tray .words{gap:6px}
+.n{background:var(--chip);border:1px solid var(--line2);border-radius:7px;padding:5px 10px;font-size:17px;color:var(--ink);min-height:0;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.15;text-align:left}
+.n small{font-size:12px;color:var(--code)}
+.n.he small{font-family:var(--hebrew);font-size:15px;direction:rtl}
+.n.gr small{font-family:var(--greek);font-size:13px}
+.n.sel{outline:2px solid var(--blue);outline-offset:1px}
+.n.pick{border-style:dashed;border-color:var(--blue)}
+.n.ghost{color:var(--mute);font-style:italic;border-style:dashed;background:none}
+.dg{padding:10px}
+.clause{position:relative;margin:0 0 12px;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:6px;background:var(--panel);padding:10px 10px 6px}
+.joint{display:flex;align-items:center;gap:8px;margin:-2px 0 8px;color:#e5c07b;font-size:12px}
+.joint .n{border-color:#d19a66;color:#f0c08a}
+.core{display:grid;grid-template-columns:62px 1fr;gap:4px 8px;align-items:start;padding:5px 0;border-top:1px dashed #3a3a3a}
+.core:first-of-type{border-top:0}
+.role{font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:#9a9a9a;padding-top:9px}
+.role.S{color:#c678dd}.role.V{color:#98c379}.role.O{color:#56b6c2}.role.C{color:#80a7ee}
+.items{display:flex;flex-direction:column;gap:6px;min-width:0}
+.item{min-width:0}
+.kids{margin:4px 0 0 12px;padding-left:12px;border-left:1px solid #555;display:flex;flex-direction:column;gap:5px}
+.kid{display:flex;align-items:flex-start;gap:6px;position:relative}
+.kid::before{content:'';position:absolute;left:-12px;top:17px;width:10px;border-top:1px solid #555}
+.kid>.lbl{font-size:10px;color:#888;padding-top:10px;min-width:30px;text-transform:uppercase;letter-spacing:.5px}
+.kid .n{font-size:15px}
+.n.prep{font-style:italic;border-color:#6a6a8a}
+.picking{position:sticky;top:8px;z-index:4;margin:8px 10px 0;padding:10px 12px;background:#23394c;border:1px solid var(--blue);border-radius:6px;color:#fff;display:flex;align-items:center;gap:10px;font-size:13px}
+.picking button{margin-left:auto;padding:4px 10px;min-height:30px}
+.note{padding:6px 12px 12px;color:var(--mute);font-size:12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="top">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <b data-t="Study reader">Study reader</b>
+      <span class="ref" id="ref"></span>
+      <div class="lang" role="group" aria-label="Interface language"><button id="lEn" class="active" aria-pressed="true">EN</button><button id="lAm" aria-pressed="false">አማ</button></div>
+    </div>
+    <form class="pick" id="form">
+      <input id="q" placeholder="Luke 10:38-42" autocomplete="off" aria-label="Passage" enterkeyhint="go">
+      <select id="tr" aria-label="Translation"><option value="WEB">WEB</option><option value="KJV">KJV</option><option value="AMH1962">አማርኛ</option></select>
+      <button class="primary" data-t="Open">Open</button>
+    </form>
+  </header>
+  <main id="main">
+    <div class="err" id="err" hidden></div>
+    <section id="vRead"></section>
+    <section id="vDiagram" hidden></section>
+    <section id="vMarks" hidden></section>
+  </main>
+  <nav class="tabs" id="tabs">
+    <button data-v="Read" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span data-t="Read">Read</span></button>
+    <button data-v="Diagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-5h14v5"/></svg><span data-t="Grammar">Grammar</span></button>
+    <button data-v="Marks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h12M3 18h7"/></svg><span data-t="Marks">Marks</span></button>
+  </nav>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true"></div>
+<script>
+(function(){
+  var MODE='__MODE__';
+  var $=function(i){return document.getElementById(i)};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+  /* ---------- words and labels ---------- */
+  var CATS=[['Repeated','#e5c07b'],['Person','#c678dd'],['Place','#56b6c2'],['Action','#98c379'],['Contrast','#e08b76'],['Time','#80a7ee'],['Connector','#d19a66'],['Key word','#ff8ab3']];
+  var COLOR={};CATS.forEach(function(c){COLOR[c[0]]=c[1]});
+  var REP=['#f5d76e','#ff8ab3','#46d6ae','#a99bff','#ff9f43','#5ed8ff','#f58f86','#b7d85a','#dca8ff','#70a4ff','#f2b8d0','#a7e8e0','#f5ba82','#d5e4a2'];
+  var ROLES=[['S','Subject'],['V','Verb'],['O','Object'],['C','Complement'],['M','Modifier'],['P','Preposition'],['X','Connector'],['','Not in diagram']];
+  var AM={'Study reader':'የጥናት ንባብ','Open':'ክፈት','Read':'ንባብ','Grammar':'ሰዋስው','Marks':'ምልክቶች','Repeated':'ተደጋጋሚ','Person':'ሰው','Place':'ቦታ','Action':'ድርጊት','Contrast':'ንጽጽር','Time':'ጊዜ','Connector':'አያያዥ','Key word':'ቁልፍ ቃል','All':'ሁሉም','SHOW':'አሳይ','Subject':'ባለቤት','Verb':'ግስ','Object':'ተሳቢ','Complement':'ማሟያ','Modifier':'ገላጭ','Preposition':'መስተዋድድ','Not in diagram':'ከንድፉ አውጣ','Clear tags':'ምልክቶችን አጽዳ','Diagram this verse':'ይህን ቁጥር በንድፍ አሳይ','Verse':'ቁጥር','Words to place':'የሚቀመጡ ቃላት','Suggest from':'ጠቁም ከ','Clear':'አጽዳ','Tap the word it belongs to':'የሚያያዘውን ቃል ይንኩ','Cancel':'ተው','Attached to':'የተያያዘው ከ','Change':'ቀይር','implied':'የተደበቀ','No marks yet. Tap a word in the text to tag it.':'እስካሁን ምልክት የለም። ቃል ለመለየት በጽሑፉ ውስጥ ይንኩት።','Open a passage':'ክፍል ይክፈቱ','Type a reference above, or try one of these.':'ከላይ ማጣቀሻ ይጻፉ ወይም ከእነዚህ አንዱን ይሞክሩ።','Every word is a button. Tap one to tag it.':'እያንዳንዱ ቃል ቁልፍ ነው። ለመለየት ይንኩት።','Translation':'ትርጉም','Original':'ዋናው ቋንቋ','Tap a word to place it in the diagram.':'በንድፉ ውስጥ ለማስቀመጥ ቃል ይንኩ።','Suggested from the original grammar. Check it and change what you disagree with.':'ከዋናው ቋንቋ ሰዋስው የተጠቆመ ነው። ይፈትሹት፣ የማይስማሙበትን ይቀይሩ።','marks':'ምልክቶች','times':'ጊዜ','local study':'የግል ጥናት','Mark every':'ሁሉንም ምልክት አድርግ','in this passage':'በዚህ ክፍል','of':'የ','mod':'ገላጭ','obj':'ተሳቢ','The Greek and Hebrew are tagged word by word (STEP Bible, CC BY).':'ግሪኩና ዕብራይስጡ ቃል በቃል የተለዩ ናቸው (STEP Bible, CC BY)።','Place it as':'እንደ ምን ይቀመጥ','Clause':'ሐረግ'};
+  var locale='en';try{if(localStorage.getItem('reader-locale')==='am')locale='am'}catch(e){}
+  function t(k){return locale==='am'&&AM[k]?AM[k]:k}
+  function setLocale(l){locale=l;try{localStorage.setItem('reader-locale',l)}catch(e){}
+    $('lEn').classList.toggle('active',l==='en');$('lAm').classList.toggle('active',l==='am');$('lEn').setAttribute('aria-pressed',l==='en');$('lAm').setAttribute('aria-pressed',l==='am');
+    document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=t(e.dataset.t)});document.documentElement.lang=l==='am'?'am':'en';draw()}
+  $('lEn').onclick=function(){setLocale('en')};$('lAm').onclick=function(){setLocale('am')};
+
+  // "word," -> { pre:'', w:'word', post:',' }
+  var SPLIT=/^([^\p{L}\p{M}\p{N}]*)([\p{L}\p{M}\p{N}](?:.*[\p{L}\p{M}\p{N}])?)([^\p{L}\p{M}\p{N}]*)$/u;
+  function tokens(text){
+    return String(text||'').replace(/([፡፤።፥፦፧፨])(?=\S)/g,'$1 ').split(/\s+/).filter(Boolean).map(function(x){var m=x.match(SPLIT);return m?{pre:m[1],w:m[2],post:m[3]}:{pre:'',w:x,post:''}}).filter(function(x){return /[\p{L}\p{N}]/u.test(x.w)});
+  }
+  function wkey(w){return String(w).normalize('NFC').toLowerCase().replace(/’/g,"'")}
+
+  /* ---------- state ---------- */
+  var P=null,view='Read',filter='All',sel=null,dverse=0,dsrc='tr',dsel=null,picking=null;
+  var store={tags:{},rep:{},dia:{}};
+  function skey(){return 'reader:'+P.book+':'+P.ref+':'+P.translation}
+  function load(){try{store=Object.assign({tags:{},rep:{},dia:{}},JSON.parse(localStorage.getItem(skey())||'{}'))}catch(e){store={tags:{},rep:{},dia:{}}}}
+  function save(){try{localStorage.setItem(skey(),JSON.stringify(store))}catch(e){}}
+  function wordsOf(i){var v=P.verses[i];if(!v.tok)v.tok=tokens(v.text);return v.tok}
+  function tagsOf(id){return store.tags[id]||[]}
+  function repColor(k){if(!store.rep[k]){var used={};Object.keys(store.rep).forEach(function(x){used[store.rep[x]]=1});var c=REP.find(function(x){return !used[x]});if(!c)c='hsl('+((Object.keys(store.rep).length*137.5)%360).toFixed(1)+',76%,72%)';store.rep[k]=c}return store.rep[k]}
+  function colorsOf(id,w){return tagsOf(id).map(function(c){return c==='Repeated'?(store.rep[wkey(w)]||COLOR.Repeated):COLOR[c]})}
+  function each(fn){P.verses.forEach(function(v,i){wordsOf(i).forEach(function(tk,j){fn(i+'.'+j,tk,i,j)})})}
+
+  /* ---------- reading view ---------- */
+  function drawRead(){
+    var el=$('vRead');
+    if(!P){el.innerHTML='<div class="empty"><h2>'+esc(t('Open a passage'))+'</h2>'+esc(t('Type a reference above, or try one of these.'))+'<div class="examples">'+['Luke 10:38-42','John 3:16-21','Genesis 1:1-5','Psalm 23','Mark 4:35-41'].map(function(x){return '<button data-ex="'+esc(x)+'">'+esc(x)+'</button>'}).join('')+'</div></div>';return}
+    var counts={All:0};CATS.forEach(function(c){counts[c[0]]=0});
+    each(function(id){var tg=tagsOf(id);if(tg.length)counts.All++;tg.forEach(function(c){counts[c]++})});
+    var h='<div class="toolbar"><span>'+esc(t('SHOW'))+'</span>'+[['All','']].concat(CATS).map(function(c){return '<button data-f="'+c[0]+'" class="'+(filter===c[0]?'active':'')+'">'+(c[1]?'<span class="dot" style="background:'+c[1]+'"></span>':'')+esc(t(c[0]))+(counts[c[0]]?' <small style="opacity:.7">'+counts[c[0]]+'</small>':'')+'</button>'}).join('')+'</div>';
+    h+='<div class="toolbar"><span>'+esc(P.ref)+' · '+esc(P.translation)+'</span><span class="sp"></span><button data-fs="-1" aria-label="Smaller text">A−</button><button data-fs="1" aria-label="Larger text">A+</button></div>';
+    h+='<div class="text">';
+    P.verses.forEach(function(v,i){
+      h+='<div class="verse" id="v'+i+'"><div class="vl"><span class="vn">'+(v.ve>v.v?v.v+'–'+v.ve:v.v)+'</span>'+VD(i,v)+'</div><div class="words">';
+      wordsOf(i).forEach(function(tk,j){
+        var id=i+'.'+j,tg=tagsOf(id),cs=colorsOf(id,tk.w),dim=filter!=='All'&&tg.indexOf(filter)<0;
+        var bg=cs.length?'background:'+mix(cs[0])+';border-color:'+cs[0]:'';
+        h+='<button class="w'+(sel===id?' sel':'')+(dim?' dim':'')+'" data-w="'+id+'" style="'+bg+'">'+(tk.pre?'<span class="p">'+esc(tk.pre)+'</span>':'')+esc(tk.w)+(tk.post?'<span class="p">'+esc(tk.post)+'</span>':'')+(cs.length?'<i>'+cs.map(function(c){return '<b style="background:'+c+'"></b>'}).join('')+'</i>':'')+'</button>';
+      });
+      h+='</div></div>';
+    });
+    h+='</div><div class="note">'+esc(t('Every word is a button. Tap one to tag it.'))+'</div>';
+    el.innerHTML=h;
+  }
+  function VD(i,v){return '<button class="vd" data-dv="'+i+'" aria-label="'+esc(t('Diagram this verse'))+' '+v.v+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-5h14v5"/></svg></button>'}
+  function mix(c){if(c[0]==='#'){var n=parseInt(c.slice(1),16);return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+',.2)'}return c.replace('hsl(','hsla(').replace(')',',.2)')}
+  $('vRead').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.ex){$('q').value=b.dataset.ex;go();return}
+    if(b.dataset.f){filter=b.dataset.f;drawRead();return}
+    if(b.dataset.fs){var fs=Math.max(16,Math.min(34,parseInt(getComputedStyle(document.documentElement).getPropertyValue('--fs'))+ (+b.dataset.fs)*2));document.documentElement.style.setProperty('--fs',fs+'px');try{localStorage.setItem('reader-fs',fs)}catch(x){}return}
+    if(b.dataset.dv){dverse=+b.dataset.dv;show('Diagram');return}
+    if(b.dataset.w){sel=b.dataset.w;drawRead();openTagSheet(sel)}
+  });
+
+  /* ---------- tag sheet ---------- */
+  function openSheet(html){$('sheet').innerHTML='<div class="grab"></div>'+html;$('sheet').hidden=false;$('scrim').hidden=false}
+  function closeSheet(){$('sheet').hidden=true;$('scrim').hidden=true;if(sel){sel=null;if(view==='Read')drawRead()}}
+  $('scrim').onclick=closeSheet;
+  function openTagSheet(id){
+    var p=id.split('.'),i=+p[0],tk=wordsOf(i)[+p[1]],v=P.verses[i],tg=tagsOf(id),k=wkey(tk.w),n=0;
+    each(function(_,x){if(wkey(x.w)===k)n++});
+    var h='<div class="sh-head"><div><div class="big">'+esc(tk.w)+'</div><small>'+esc(P.ref.replace(/\s[\d:–-]+$/,''))+' '+v.c+':'+v.v+' · '+n+'× '+esc(t('in this passage'))+'</small></div><button class="x" data-close aria-label="Close">×</button></div><div class="grid">';
+    h+=CATS.map(function(c){var on=tg.indexOf(c[0])>=0,col=c[0]==='Repeated'&&store.rep[k]?store.rep[k]:c[1];return '<button data-tag="'+c[0]+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'"><span class="dot" style="background:'+col+'"></span>'+esc(t(c[0]))+'</button>'}).join('');
+    h+='</div>';
+    var o=origFor(v,tk.w);if(o)h+='<div class="orig-line">'+o+'</div>';
+    h+='<div class="row"><button data-clear'+(tg.length?'':' disabled')+'>'+esc(t('Clear tags'))+'</button><button class="primary" data-dv="'+i+'">'+esc(t('Diagram this verse'))+'</button></div>';
+    if(n>1)h+='<p class="hint">'+esc(t('Repeated'))+': '+esc(locale==='am'?'ሁሉም '+n+' «'+tk.w+'» ምልክት ይደረግባቸዋል።':'marks all '+n+' "'+tk.w+'" in this passage with one color.')+'</p>';
+    openSheet(h);
+  }
+  // Show the original word when exactly one original word carries this English word as its gloss.
+  function origFor(v,w){
+    if(!v.orig||!v.orig.length||P.lang!=='en')return '';
+    var k=wkey(w),hits=v.orig.filter(function(o){return o.t.toLowerCase().split(/[^a-z']+/).indexOf(k)>=0});
+    if(hits.length!==1)return '';
+    var o=hits[0];return '<span class="o" lang="'+(o.lang==='H'?'he':'grc')+'" style="font-family:var(--'+(o.lang==='H'?'hebrew':'greek')+')">'+esc(o.o.replace(/[.,;:·]+$/,''))+'</span> · '+esc(o.t)+' · <span style="font-family:ui-monospace,monospace">'+esc(o.g)+'</span>';
+  }
+  $('sheet').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-close')){closeSheet();return}
+    if(b.dataset.tag&&sel){toggleTag(sel,b.dataset.tag);openTagSheet(sel);drawRead();return}
+    if(b.hasAttribute('data-clear')&&sel){var tk=tokAt(sel);if(tagsOf(sel).indexOf('Repeated')>=0)toggleTag(sel,'Repeated');delete store.tags[sel];save();openTagSheet(sel);drawRead();return}
+    if(b.dataset.dv){dverse=+b.dataset.dv;closeSheet();show('Diagram');return}
+    if(b.dataset.role!=null&&dsel!=null){setRole(dsel,b.dataset.role);return}
+    if(b.hasAttribute('data-rehead')&&dsel!=null){picking=dsel;closeSheet();drawDiagram();return}
+  });
+  function tokAt(id){var p=id.split('.');return wordsOf(+p[0])[+p[1]]}
+  function toggleTag(id,cat){
+    var on=tagsOf(id).indexOf(cat)>=0;
+    function set(x,val){var a=(store.tags[x]||[]).filter(function(c){return c!==cat});if(val)a.push(cat);if(a.length)store.tags[x]=a;else delete store.tags[x]}
+    if(cat==='Repeated'){var k=wkey(tokAt(id).w);if(!on)repColor(k);else delete store.rep[k];each(function(x,tk){if(wkey(tk.w)===k)set(x,!on)})}
+    else set(id,!on);
+    save();
+  }
+
+  /* ---------- marks view ---------- */
+  function drawMarks(){
+    var el=$('vMarks');if(!P){el.innerHTML='';return}
+    var h='<div class="marks">',any=false;
+    CATS.forEach(function(c){
+      var items=[];each(function(id,tk,i){if(tagsOf(id).indexOf(c[0])>=0)items.push({id:id,tk:tk,v:P.verses[i]})});
+      if(!items.length)return;any=true;
+      h+='<div class="group"><h3><span class="dot" style="background:'+c[1]+'"></span>'+esc(t(c[0]))+'<small>'+items.length+'</small></h3>';
+      if(c[0]==='Repeated'){
+        var by={};items.forEach(function(x){var k=wkey(x.tk.w);(by[k]=by[k]||[]).push(x)});
+        Object.keys(by).forEach(function(k){var x=by[k];h+='<button class="mk" data-go="'+x[0].id+'"><span class="dot" style="background:'+(store.rep[k]||c[1])+'"></span>'+esc(x[0].tk.w)+'<small>'+x.length+'× · '+esc(x.map(function(y){return y.v.v}).filter(function(v,i,a){return a.indexOf(v)===i}).join(', '))+'</small></button>'});
+      }else items.forEach(function(x){h+='<button class="mk" data-go="'+x.id+'">'+esc(x.tk.w)+'<small>'+x.v.c+':'+x.v.v+'</small></button>'});
+      h+='</div>';
+    });
+    if(!any)h+='<div class="empty">'+esc(t('No marks yet. Tap a word in the text to tag it.'))+'</div>';
+    el.innerHTML=h+'</div>';
+  }
+  $('vMarks').addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(!b)return;sel=b.dataset.go;show('Read');var el=document.querySelector('[data-w="'+sel+'"]');if(el)el.scrollIntoView({block:'center'})});
+
+  /* ---------- grammar diagram ---------- */
+  // A diagram gives each word a role (S V O C M P X) and, for M and P, the word it belongs to (h).
+  function dkey(){return dsrc+':'+dverse}
+  function dwords(){
+    var v=P.verses[dverse];
+    if(dsrc==='og')return (v.orig||[]).map(function(o){return {w:o.t.replace(/[.,;:]+$/,'')||'·',o:o.o.replace(/[.,;:·]+$/,''),lang:o.lang,g:o.g}});
+    return wordsOf(dverse).map(function(tk){return {w:tk.w}});
+  }
+  function model(){return store.dia[dkey()]||(store.dia[dkey()]={r:{}})}
+  function setRole(i,r){var m=model(),old=m.r[i]||{};
+    if(r){var k=old.k;if(k==null){for(var j=i-1;j>=0;j--)if(m.r[j]&&m.r[j].k!=null){k=m.r[j].k;break}if(k==null)for(j=i+1;j<200;j++)if(m.r[j]&&m.r[j].k!=null){k=m.r[j].k;break}}m.r[i]={r:r,h:old.h};if(k!=null)m.r[i].k=k}else delete m.r[i];
+    Object.keys(m.r).forEach(function(k){if(m.r[k].h==i&&!r)m.r[k].h=null});
+    save();closeSheet();if((r==='M'||r==='P')&&m.r[i].h==null)picking=i;drawDiagram()}
+  function drawDiagram(){
+    var el=$('vDiagram');if(!P){el.innerHTML='';return}
+    var v=P.verses[dverse],hasOrig=v.orig&&v.orig.length;if(!hasOrig&&dsrc==='og')dsrc='tr';
+    var W=dwords(),m=model(),R=m.r,oname=P.testament==='OT'?(locale==='am'?'ዕብራይስጥ':'Hebrew'):(locale==='am'?'ግሪክ':'Greek');
+    var h='<div class="toolbar"><button data-dvs="-1" '+(dverse?'':'disabled')+' aria-label="Previous verse">‹</button><select id="dvSel" aria-label="'+esc(t('Verse'))+'">'+P.verses.map(function(x,i){return '<option value="'+i+'"'+(i===dverse?' selected':'')+'>'+esc(t('Verse'))+' '+x.c+':'+x.v+'</option>'}).join('')+'</select><button data-dvs="1" '+(dverse<P.verses.length-1?'':'disabled')+' aria-label="Next verse">›</button><span class="sp"></span>';
+    if(hasOrig)h+='<button data-src="tr" class="'+(dsrc==='tr'?'active':'')+'">'+esc(P.translation==='AMH1962'?'አማርኛ':P.translation)+'</button><button data-src="og" class="'+(dsrc==='og'?'active':'')+'">'+esc(oname)+'</button>';
+    h+='</div><div class="toolbar">'+(dsrc==='og'?'<button data-suggest class="primary">'+esc(t('Suggest from'))+' '+esc(oname)+'</button>':'')+'<button data-dclear>'+esc(t('Clear'))+'</button></div>';
+    h+='<div class="dg-src">'+(dsrc==='og'?'<span class="o" style="font-family:var(--'+(P.testament==='OT'?'hebrew':'greek')+')" dir="auto">'+esc(v.orig.map(function(o){return o.o}).join(' '))+'</span>':esc(v.text))+'</div>';
+    if(picking!=null)h+='<div class="picking">'+esc(t('Tap the word it belongs to'))+': <b>'+esc(W[picking]&&W[picking].w)+'</b><button data-cancel>'+esc(t('Cancel'))+'</button></div>';
+    var loose=W.map(function(_,i){return i}).filter(function(i){return !R[i]});
+    if(loose.length)h+='<div class="tray"><h4>'+esc(t('Words to place')).toUpperCase()+' · '+loose.length+'</h4><div class="words">'+loose.map(function(i){return chip(W,i,'')}).join('')+'</div><p class="hint">'+esc(t('Tap a word to place it in the diagram.'))+'</p></div>';
+    h+='<div class="dg">'+clauses(W,R)+'</div>';
+    if(dsrc==='og'&&m.auto)h+='<div class="note">'+esc(t('Suggested from the original grammar. Check it and change what you disagree with.'))+' '+esc(t('The Greek and Hebrew are tagged word by word (STEP Bible, CC BY).'))+'</div>';
+    el.innerHTML=h;
+    var s=$('dvSel');if(s)s.onchange=function(){dverse=+s.value;picking=null;drawDiagram()};
+  }
+  function chip(W,i,extra){var w=W[i];if(!w)return '';return '<button class="n'+(w.o?(w.lang==='H'?' he':' gr'):'')+(dsel===i?' sel':'')+(picking!=null&&picking!==i?' pick':'')+(extra?' '+extra:'')+'" data-n="'+i+'">'+esc(w.w)+(w.o?'<small>'+esc(w.o)+'</small>':'')+'</button>'}
+  // Clauses start at each connector. Core words (S V O C) sit on the clause line in that order;
+  // modifiers and prepositions hang under the word they belong to.
+  function clauses(W,R){
+    var order=W.map(function(_,i){return i}).filter(function(i){return R[i]});
+    if(!order.length)return '';
+    var groups=[],cur=null,byK=order.some(function(i){return R[i].k!=null}),lastK=null;
+    // A word belongs on a clause line unless it hangs under another placed word.
+    function attached(i){var x=R[i];return (x.r==='M'||x.r==='P')&&x.h!=null&&R[x.h]&&x.h!=i}
+    order.forEach(function(i){var x=R[i],k=x.k!=null?x.k:lastK,start;
+      if(byK)start=!cur||k!==lastK;else start=!cur||((x.r==='X'||x.split)&&cur.core);
+      if(start){cur={joint:[],items:[],core:0};groups.push(cur);if(x.split&&x.r!=='X')cur.and=locale==='am'?'እና':'and'}
+      lastK=k;
+      if(x.r==='X')cur.joint.push(i);else{cur.items.push(i);if(!attached(i))cur.core++}});
+    groups=groups.filter(function(g){return g.core||g.joint.length});
+    var kids={};order.forEach(function(i){var x=R[i];if((x.r==='M'||x.r==='P')&&x.h!=null&&R[x.h]&&x.h!=i)(kids[x.h]=kids[x.h]||[]).push(i)});
+    function tree(i,depth){var k=kids[i];if(!k||depth>8)return '';return '<div class="kids">'+k.map(function(j){var r=R[j].r,lbl=r==='P'?'':(R[i]&&R[i].r==='P'?t('obj'):t('mod'));return '<div class="kid"><span class="lbl">'+esc(lbl)+'</span><div class="item">'+chip(W,j,r==='P'?'prep':'')+tree(j,depth+1)+'</div></div>'}).join('')+'</div>'}
+    var h='';
+    groups.forEach(function(g){
+      h+='<div class="clause">';
+      if(g.joint.length)h+='<div class="joint">'+g.joint.map(function(i){return chip(W,i,'')}).join('')+'</div>';
+      else if(g.and)h+='<div class="joint">'+esc(g.and)+'</div>';
+      var by={S:[],V:[],O:[],C:[]},orphans=[];
+      g.items.forEach(function(i){var r=R[i].r;if(by[r])by[r].push(i);else if(R[i].h==null||!R[R[i].h]||R[i].h==i)orphans.push(i)});
+      if(by.V.length&&!by.S.length&&dsrc==='og'){var vg=(W[by.V[0]].g||'');var pn=implied(vg);if(pn)by.S.push('ghost:'+pn)}
+      ['S','V','O','C'].forEach(function(r){
+        if(!by[r].length)return;
+        h+='<div class="core"><span class="role '+r+'">'+esc(t(ROLES.find(function(x){return x[0]===r})[1]))+'</span><div class="items">'+by[r].map(function(i){if(String(i).indexOf('ghost:')===0)return '<div class="item"><span class="n ghost">('+esc(String(i).slice(6))+')</span></div>';return '<div class="item">'+chip(W,i,'')+tree(i,0)+'</div>'}).join('')+'</div></div>';
+      });
+      if(orphans.length)h+='<div class="core"><span class="role">'+esc(t('Modifier'))+'</span><div class="items">'+orphans.map(function(i){return '<div class="item">'+chip(W,i,R[i].r==='P'?'prep':'')+tree(i,0)+'</div>'}).join('')+'</div></div>';
+      h+='</div>';
+    });
+    return h;
+  }
+  // Person and number of a finite verb: Greek V-AAI-3S, Hebrew HVqp3ms.
+  function implied(g){
+    var m=g.match(/^V-[^-]*[ISOM]-([123])([SP])/)||g.match(/^[HA]V\w[pqiwhjv]([123])[mfc]?([sp])/);
+    if(!m)return '';var n=m[2].toUpperCase();
+    var en={1:{S:'I',P:'we'},2:{S:'you',P:'you'},3:{S:'he/she/it',P:'they'}},am={1:{S:'እኔ',P:'እኛ'},2:{S:'አንተ',P:'እናንተ'},3:{S:'እርሱ',P:'እነርሱ'}};
+    return (locale==='am'?am:en)[m[1]][n];
+  }
+  function openRoleSheet(i){
+    var W=dwords(),w=W[i],R=model().r,x=R[i];dsel=i;
+    var h='<div class="sh-head"><div><div class="big">'+esc(w.w)+'</div>'+(w.o?'<small style="font-size:16px;color:var(--code)">'+esc(w.o)+' · <span style="font-family:ui-monospace,monospace;font-size:12px">'+esc(w.g)+'</span></small>':'')+'</div><button class="x" data-close aria-label="Close">×</button></div>';
+    h+='<p class="hint" style="margin:0 0 8px">'+esc(t('Place it as'))+'</p><div class="grid">'+ROLES.map(function(r){var on=x?x.r===r[0]:r[0]==='';return '<button data-role="'+r[0]+'" class="'+(on?'on':'')+'"><span class="dot" style="background:'+({S:'#c678dd',V:'#98c379',O:'#56b6c2',C:'#80a7ee',M:'#888',P:'#6a6a8a',X:'#d19a66'}[r[0]]||'transparent')+'"></span>'+esc(t(r[1]))+'</button>'}).join('')+'</div>';
+    if(x&&(x.r==='M'||x.r==='P'))h+='<div class="row"><button data-rehead>'+esc(t('Attached to'))+': '+esc(x.h!=null&&W[x.h]?W[x.h].w:'—')+' · '+esc(t('Change'))+'</button></div>';
+    openSheet(h);
+  }
+  $('vDiagram').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.dvs){dverse=Math.max(0,Math.min(P.verses.length-1,dverse+ +b.dataset.dvs));picking=null;drawDiagram();return}
+    if(b.dataset.src){dsrc=b.dataset.src;picking=null;drawDiagram();return}
+    if(b.hasAttribute('data-suggest')){store.dia[dkey()]={r:suggest(P.verses[dverse].orig),auto:true};save();picking=null;drawDiagram();return}
+    if(b.hasAttribute('data-dclear')){delete store.dia[dkey()];save();picking=null;drawDiagram();return}
+    if(b.hasAttribute('data-cancel')){picking=null;drawDiagram();return}
+    if(b.dataset.n!=null){var i=+b.dataset.n;
+      if(picking!=null){if(i!==picking){var m=model();if(!m.r[i])m.r[i]={r:'M',h:null,k:m.r[picking].k};m.r[picking].h=i;save()}picking=null;drawDiagram();return}
+      openRoleSheet(i)}
+  });
+
+  /* ---------- suggestions from the Greek or Hebrew ---------- */
+  // Rough first pass from the morphology codes; the reader corrects it. Greek: V-AAI-3S, N-NSM, T-ASM,
+  // PREP, CONJ; conjoin "#04»05" ties word 4 to word 5. Hebrew: HVqp3ms, HNcmsc (c = construct), HTo (object marker), HR, HC.
+  function suggest(O){
+    var R={},n=O.length,G=O.map(function(o){return o.g||''});
+    var isH=O.length&&O[0].lang==='H';
+    function gcase(g){var m=g.match(/^(?:N|A|T|P|R|C|D|I|K|Q|X|F|S)-(?:\d)?([NGDAV])/)||g.match(/^V-[^-]+-([NGDAV])/);return m?m[1]:''}
+    function gmood(g){var m=g.match(/^V-\d?([A-Z]+)/);return m?m[1].slice(-1):''}
+    function nounish(i){var g=G[i];return isH?/^[HA][NPA]/.test(g):(/^(N|P|R|D|I|K|Q|X|F|S|A)-/.test(g)&&!!gcase(g))}
+    function finite(i){var g=G[i];return isH?/^[HA]V\w[pqiwhjv]/.test(g):(/^V-/.test(g)&&'ISOM'.indexOf(gmood(g))>=0)}
+    // clauses: split at conjunctions (Greek CONJ, Hebrew C or a verb with the "and" prefix)
+    // Greek δέ, γάρ, οὖν, μέν, τε stand second in their clause, so the clause starts one word earlier.
+    var POST=/^G(1161|1063|3767|3303|5037)/;
+    var cl=[],c=0;for(var i=0;i<n;i++){var conj=isH?(/^[HA][Cc]/.test(G[i])||(O[i].pre||[]).some(function(p){return /^[HA][Cc]/.test(p)})&&finite(i)):/^(CONJ|COND)/.test(G[i]);
+      if(conj&&i){c++;if(!isH&&POST.test(O[i].s||'')&&i>1&&!/^(CONJ|COND)/.test(G[i-1])&&cl[i-1]===cl[i-2])cl[i-1]=c}cl.push(c)}
+    function nearVerb(i){var best=null,d=99;for(var j=0;j<n;j++)if(cl[j]===cl[i]&&finite(j)&&Math.abs(j-i)<d){d=Math.abs(j-i);best=j}
+      if(best==null)for(j=0;j<n;j++)if(finite(j)&&Math.abs(j-i)<d){d=Math.abs(j-i);best=j}return best}
+    var used={};
+    for(i=0;i<n;i++){
+      var g=G[i];
+      if(isH){
+        var pre=(O[i].pre||[]).join('/');
+        if(/^[HA]V/.test(g)){R[i]=finite(i)?{r:'V'}:{r:'M',h:nearVerb(i)};if(/[HA][Cc]/.test(pre))R[i].split=true;continue}
+        if(/^[HA][Cc]/.test(g)){R[i]={r:'X'};continue}
+        if(/^[HA]R/.test(g)){R[i]={r:'P',h:nearVerb(i)};for(var j=i+1;j<n;j++)if(nounish(j)){R[j]={r:'M',h:i};used[j]=1;break}continue}
+        if(/^[HA]To/.test(g)){for(j=i+1;j<n;j++)if(nounish(j)){R[i]={r:'M',h:j};used[j]='O';break}if(!R[i])R[i]={r:'M',h:nearVerb(i)};continue}
+        if(/^[HA]D|^[HA]Tn/.test(g)){R[i]={r:'M',h:nearVerb(i)};continue}
+        if(used[i]===1)continue;
+        if(used[i]==='O'){R[i]={r:'O'};if(/[HA]R/.test(pre))R[i]={r:'P',h:nearVerb(i)};continue}
+        if(/[HA]R/.test(pre)){R[i]={r:'P',h:nearVerb(i)};continue}
+        if(/^[HA]A/.test(g)&&i&&nounish(i-1)){R[i]={r:'M',h:i-1};continue}
+        if(i&&/^[HA]N\w*c$/.test(G[i-1])&&R[i-1]){R[i]={r:'M',h:i-1};continue}
+        if(nounish(i)){var hasS=false,hasV=false;for(j=0;j<i;j++)if(cl[j]===cl[i]&&R[j]){if(R[j].r==='S')hasS=true;if(R[j].r==='V')hasV=true}
+          R[i]={r:hasS?(hasV?'O':'C'):'S'};continue}
+        R[i]={r:'M',h:nearVerb(i)};continue;
+      }
+      if(/^(CONJ|COND)/.test(g)){R[i]={r:'X'};continue}
+      if(g==='PREP'){R[i]={r:'P',h:nearVerb(i)};for(j=i+1;j<n;j++){if(/^T-/.test(G[j]))continue;if(nounish(j)||/^V-/.test(G[j])){used[j]=i;break}}continue}
+      if(/^V-/.test(g)){R[i]=finite(i)?{r:'V'}:{r:'M',h:nearVerb(i)};continue}
+      if(/^(ADV|PRT|INJ)/.test(g)){var nv=null;for(j=i+1;j<n&&cl[j]===cl[i];j++)if(finite(j)){nv=j;break}R[i]={r:'M',h:/^PRT-N/.test(g)&&nv!=null?nv:nearVerb(i)};continue}
+      if(used[i]!=null){R[i]={r:'M',h:used[i]};continue}
+      var cs=gcase(g);
+      if(/^T-/.test(g)){for(j=i+1;j<n;j++)if(!/^T-/.test(G[j])){R[i]={r:'M',h:j};break}if(!R[i])R[i]={r:'M',h:null};continue}
+      if(/^A-/.test(g)){var tag=g.slice(g.indexOf('-')+1,g.indexOf('-')+4),best=null,d=99;for(j=0;j<n;j++)if(j!==i&&/^N-/.test(G[j])&&G[j].slice(2,5)===tag&&cl[j]===cl[i]&&Math.abs(j-i)<d){d=Math.abs(j-i);best=j}if(best!=null){R[i]={r:'M',h:best};continue}}
+      if(cs==='N'){R[i]={r:'S'};continue}
+      if(cs==='A'){R[i]={r:'O'};continue}
+      if(cs==='G'){var pn=null;for(j=i-1;j>=0;j--)if(nounish(j)&&!/^T-/.test(G[j])){pn=j;break}R[i]={r:'M',h:pn!=null?pn:nearVerb(i)};continue}
+      if(cs==='D'||cs==='V'){R[i]={r:'M',h:nearVerb(i)};continue}
+      R[i]={r:'M',h:nearVerb(i)};
+    }
+    // conjoin links from the data win: "#04»05" or "#11«10" ties a word to another.
+    // Only where the tie is grammatical: an article, a negative, a genitive, an agreeing word, or the object of a preposition.
+    O.forEach(function(o,i){var m=String(o.j||'').match(/#(\d+)[»«](\d+)/);if(!m)return;var to=O.findIndex(function(x){return x.n===+m[2]});if(to<0||to===i||!R[i]||R[i].r==='V'||R[i].r==='X')return;
+      var gi=G[i],gt=G[to],ci=gcase(gi);
+      if(/^T-|^PRT/.test(gi)||gt==='PREP'||(ci==='G'&&/^N-/.test(gt))||(/^(X|A|D)-/.test(gi)&&ci&&ci===gcase(gt)&&/^N-/.test(gt)))R[i]={r:'M',h:to}});
+    // an articular participle ("the one believing") acts as a noun
+    O.forEach(function(o,i){if(/^V-[^-]*P-/.test(G[i])&&i&&/^T-/.test(G[i-1])&&R[i-1]&&R[i-1].h===i){var cs=gcase(G[i]);R[i]={r:cs==='N'?'S':cs==='A'?'O':'M',h:cs==='N'||cs==='A'?undefined:nearVerb(i)}}});
+    // one subject per clause: extra nominatives become complements
+    var seen={};Object.keys(R).map(Number).sort(function(a,b){return a-b}).forEach(function(i){if(R[i].r==='S'){if(seen[cl[i]]!=null){var sv=false;for(var j=0;j<n;j++)if(cl[j]===cl[i]&&R[j]&&R[j].r==='V')sv=true;R[i]={r:'C'}}else seen[cl[i]]=i}});
+    Object.keys(R).forEach(function(k){if(R[k].h==null)delete R[k].h;R[k].k=cl[k]});
+    return R;
+  }
+
+  /* ---------- views ---------- */
+  function show(v){view=v;['Read','Diagram','Marks'].forEach(function(x){$('v'+x).hidden=x!==v});document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('active',b.dataset.v===v)});if(v!=='Diagram')picking=null;draw();window.scrollTo(0,0)}
+  $('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(b.dataset.v)});
+  function draw(){if(view==='Read')drawRead();if(view==='Diagram')drawDiagram();if(view==='Marks')drawMarks();$('ref').textContent=P?P.ref+' · '+P.translation:'';document.body.classList.toggle('am',!!(P&&P.lang==='am')||locale==='am');size()}
+
+  /* ---------- data: MCP host or HTTP ---------- */
+  var pend={},nid=1;
+  function rpc(method,params){return new Promise(function(res,rej){var id=nid++;pend[id]={res:res,rej:rej};window.parent.postMessage({jsonrpc:'2.0',id:id,method:method,params:params},'*');setTimeout(function(){if(pend[id]){delete pend[id];rej(new Error('timeout'))}},25000)})}
+  function note(method,params){window.parent.postMessage({jsonrpc:'2.0',method:method,params:params||{}},'*')}
+  window.addEventListener('message',function(ev){
+    var m=ev.data;if(!m||m.jsonrpc!=='2.0')return;
+    if(m.id!=null&&!m.method&&pend[m.id]){var p=pend[m.id];delete pend[m.id];m.error?p.rej(new Error(m.error.message||'error')):p.res(m.result);return}
+    if(m.method==='ui/notifications/tool-result'){var sc=m.params&&m.params.structuredContent;if(sc&&sc.passage)open(sc.passage);else if(m.params&&m.params.isError)showErr(((m.params.content||[])[0]||{}).text)}
+    if(m.method==='ui/resource-teardown'&&m.id!=null)window.parent.postMessage({jsonrpc:'2.0',id:m.id,result:{}},'*');
+  });
+  var BASE=location.pathname.replace(/read\/?$/,'');
+  function fetchPassage(ref,tr){
+    if(MODE==='mcp')return rpc('tools/call',{name:'read_passage',arguments:{passage:ref,translation:tr}}).then(function(r){if(r&&r.isError)throw new Error(((r.content||[])[0]||{}).text||'Lookup failed');return r.structuredContent.passage});
+    return fetch(BASE+'api/read?ref='+encodeURIComponent(ref)+'&tr='+encodeURIComponent(tr)).then(function(r){return r.json().then(function(j){if(!r.ok||j.error)throw new Error(j.error||'Lookup failed');return j.passage})});
+  }
+  function showErr(msg){$('err').textContent=msg||'Something went wrong.';$('err').hidden=!msg}
+  function open(p){P=p;$('q').value=p.ref;$('tr').value=p.translation;load();sel=null;dverse=0;dsrc='tr';picking=null;showErr('');
+    if(MODE!=='mcp')try{var u=new URL(location.href);u.search='';u.searchParams.set('ref',p.ref);u.searchParams.set('tr',p.translation);history.replaceState(null,'',u)}catch(e){}
+    draw()}
+  function go(){var ref=$('q').value.trim();if(!ref)return;document.body.classList.add('busy');
+    fetchPassage(ref,$('tr').value).then(function(p){document.body.classList.remove('busy');open(p)}).catch(function(e){document.body.classList.remove('busy');showErr(e.message)})}
+  $('form').addEventListener('submit',function(e){e.preventDefault();$('q').blur();go()});
+  $('tr').addEventListener('change',function(){if(P)go()});
+
+  var sz;function size(){if(MODE!=='mcp')return;clearTimeout(sz);sz=setTimeout(function(){note('ui/notifications/size-changed',{width:Math.ceil(document.documentElement.scrollWidth),height:Math.ceil(document.documentElement.scrollHeight)})},60)}
+  try{var fs=+localStorage.getItem('reader-fs');if(fs>=16&&fs<=34)document.documentElement.style.setProperty('--fs',fs+'px')}catch(e){}
+  window.__open=open;window.__suggest=suggest;
+  setLocale(locale);
+  if(MODE==='mcp'){
+    rpc('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'study-reader',version:'1.0.0'},appCapabilities:{}})
+      .then(function(){note('ui/notifications/initialized');if(window.ResizeObserver)new ResizeObserver(size).observe(document.body)}).catch(function(){});
+  }else{
+    var sp=new URLSearchParams(location.search);if(sp.get('tr'))$('tr').value=sp.get('tr');
+    if(sp.get('ref')){$('q').value=sp.get('ref');go()}
+  }
+})();
+</script>
+</body>
+</html>
